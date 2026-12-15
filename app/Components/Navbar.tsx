@@ -3,53 +3,54 @@
 import React, { useState, useEffect, useRef } from "react";
 import {
   Layers,
-  CreditCard,
-  ShoppingBag,
-  Link2,
-  LayoutTemplate,
-  Globe,
-  Cpu,
-  ShieldCheck,
-  RefreshCw,
-  Lock,
-  Repeat,
-  BarChart3,
-  Users,
-  UserCheck,
-  Percent,
-  FileSpreadsheet,
-  MailCheck,
-  Landmark,
-  PiggyBank,
-  TrendingUp,
-  BadgeCheck,
-  Sliders,
-  Building2,
-  Building,
-  Briefcase,
-  Rocket,
-  Cloud,
-  Store,
-  Sparkles,
-  ShoppingCart,
-  HeartPulse,
-  Truck,
   ChevronDown,
   ChevronRight,
-  Video,
-  Table,
-  Terminal,
-  MessageSquare,
-  Handshake,
   Menu,
   X,
-  ArrowRight,
-  Compass,
   type LucideIcon,
+  Computer,
+  Camera,
+  ShieldAlert,
+  Laptop,
+  Monitor,
+  Server,
+  HardDrive,
+  Printer,
+  Wifi,
+  Router,
+  Network,
+  Keyboard,
+  Mouse,
+  Cpu,
+  BellRing,
+  Radio,
+  Siren,
+  KeyRound,
+  Fingerprint,
+  ScanFace,
+  DoorClosed,
+  Flame,
+  Eye,
+  Video,
+  Disc,
+  Smartphone,
+  Cctv,
+  ShieldCheck,
+  Aperture,
+  Home,
+  Lightbulb,
+  Thermometer,
+  Lock,
+  AlertTriangle,
+  Wind,
+  Zap,
+  Volume2,
 } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 
 // ============================================================================
-// TYPES & INTERFACES
+// INTERFACES TYPESCRIPT
 // ============================================================================
 
 export interface MegaMenuLinkItem {
@@ -94,430 +95,496 @@ export interface NavbarProps {
 }
 
 // ============================================================================
-// DEFAULT DATA (3-Column Grid per Tab, #008BBB Light-Mode SaaS Architecture)
+// DONNÉES PAR DÉFAUT (Grille à 3 colonnes par onglet, #008BBB, Mode Clair)
 // ============================================================================
 
 const DEFAULT_NAV_ITEMS: NavItem[] = [
   {
+    id: "accueil",
+    label: "Accueil",
+    href: "#accueil",
+  },
+  {
     id: "products",
-    label: "Products",
+    label: "Produits",
     tabs: [
       {
-        id: "payments",
-        label: "Global Payments",
-        sublabel: "Online & in-person billing",
-        icon: CreditCard,
+        id: "alarms",
+        label: "Alarmes - Intrusions",
+        sublabel: "Détection, sirènes et contrôle d'accès",
+        icon: ShieldAlert,
         columns: [
           {
-            heading: "Core Infrastructure",
+            heading: "Centrales & Kits d'Alarme",
             items: [
               {
-                title: "Checkout Flow",
-                description: "Prebuilt, high-converting payment pages",
-                href: "#checkout",
-                icon: ShoppingBag,
-                badge: "Popular",
+                title: "Kits Alarme Sans Fil",
+                description: "Packs complets connectés pour maisons et locaux",
+                href: "#kits-alarme",
+                icon: ShieldCheck,
+                badge: "Best-seller",
               },
               {
-                title: "Payment Links",
-                description: "No-code links shareable anywhere",
-                href: "#payment-links",
-                icon: Link2,
+                title: "Centrales Hybrides & Filaire",
+                description: "Systèmes multi-zones haute sécurité GSM/IP",
+                href: "#centrales",
+                icon: Radio,
               },
               {
-                title: "Elements UI",
-                description: "Customizable drop-in UI components",
-                href: "#elements",
-                icon: LayoutTemplate,
-              },
-              {
-                title: "Global Payouts",
-                description: "Send funds to 140+ countries instantly",
-                href: "#payouts",
-                icon: Globe,
+                title: "Claviers & Télécommandes",
+                description:
+                  "Claviers tactiles, lecteurs de badges et télécommandes",
+                href: "#claviers-alarme",
+                icon: KeyRound,
               },
             ],
           },
           {
-            heading: "Revenue Optimization",
+            heading: "Détecteurs & Sirènes",
             items: [
               {
-                title: "Adaptive Acceptance",
-                description: "AI-powered smart retry logic",
-                href: "#adaptive-acceptance",
-                icon: Cpu,
-                badge: "New",
+                title: "Détecteurs de Mouvement",
+                description:
+                  "Capteurs infrarouges intérieurs/extérieurs immunité animaux",
+                href: "#detecteurs-mouvement",
+                icon: Eye,
               },
               {
-                title: "Radar Fraud Shield",
-                description: "Machine learning chargeback protection",
-                href: "#radar",
+                title: "Contacts d'Ouverture",
+                description:
+                  "Capteurs magnétiques et détecteurs de bris de glace",
+                href: "#contacts-ouverture",
+                icon: DoorClosed,
+              },
+              {
+                title: "Sirènes Intérieures & Extérieures",
+                description: "Alarmes sonores haute puissance avec flash LED",
+                href: "#sirenes",
+                icon: Siren,
+              },
+              {
+                title: "Détecteurs Fumée & Gaz",
+                description:
+                  "Prévention incendie, monoxyde de carbone et inondation",
+                href: "#detecteurs-fumee",
+                icon: Flame,
+              },
+            ],
+          },
+          {
+            heading: "Contrôle d'Accès",
+            items: [
+              {
+                title: "Pointeuses & Biométrie",
+                description:
+                  "Terminaux d'empreintes digitales et reconnaissance faciale",
+                href: "#biometrie",
+                icon: Fingerprint,
+                badge: "Pro",
+              },
+              {
+                title: "Lecteurs RFID & Badges",
+                description:
+                  "Contrôle de portes par cartes et badges sans contact",
+                href: "#rfid",
+                icon: ScanFace,
+              },
+              {
+                title: "Interphones & Visiophones",
+                description:
+                  "Platines de rue IP et moniteurs d'ouverture à distance",
+                href: "#visiophones",
+                icon: BellRing,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "fire-detection",
+        label: "Détection d'incendie",
+        sublabel: "Centrales SSI, détecteurs et alarmes feu",
+        icon: Flame,
+        columns: [
+          {
+            heading: "Centrales & Équipements SSI",
+            items: [
+              {
+                title: "Centrales Incendie Adressables",
+                description:
+                  "Supervision précise par zone et localisation exacte des alertes",
+                href: "#centrales-adressables",
+                icon: Server,
+                badge: "Certifié EN54",
+              },
+              {
+                title: "Centrales Conventionnelles",
+                description:
+                  "Solutions fiables pour commerces, bureaux et petits bâtiments",
+                href: "#centrales-conventionnelles",
+                icon: Radio,
+              },
+              {
+                title: "Tableaux de Report & Alimentations",
+                description:
+                  "Répétiteurs d'exploitation et blocs d'alimentation secourus AES",
+                href: "#tableaux-report",
+                icon: Zap,
+              },
+            ],
+          },
+          {
+            heading: "Détecteurs & Déclencheurs",
+            items: [
+              {
+                title: "Détecteurs Optiques de Fumée",
+                description:
+                  "Détection précoce des fumées lentes et combustion couvante",
+                href: "#detecteurs-optiques",
+                icon: Wind,
+              },
+              {
+                title: "Détecteurs Thermiques & Multicritères",
+                description:
+                  "Capteurs de hausse de température et fumée pour milieux exigeants",
+                href: "#detecteurs-thermiques",
+                icon: Thermometer,
+              },
+              {
+                title: "Déclencheurs Manuels (DM)",
+                description:
+                  "Boîtiers bris de glace rouges pour évacuation immédiate",
+                href: "#declencheurs-manuels",
+                icon: AlertTriangle,
+              },
+            ],
+          },
+          {
+            heading: "Signalisation & Évacuation",
+            items: [
+              {
+                title: "Diffuseurs Sonores & Flashs",
+                description:
+                  "Sirènes incendie haute puissance avec flash lumineux intégré",
+                href: "#diffuseurs-sonores",
+                icon: Volume2,
+              },
+              {
+                title: "Blocs Autonomes (BAES)",
+                description:
+                  "Éclairage de sécurité et balisage des issues de secours",
+                href: "#baes",
+                icon: Lightbulb,
+              },
+              {
+                title: "Câbles Résistants au Feu",
+                description:
+                  "Câbles CR1-C1 sans halogène pour liaisons de sécurité incendie",
+                href: "#cables-feu",
+                icon: HardDrive,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "home-security",
+        label: "Sécurité à domicile",
+        sublabel: "Maison connectée, serrures et domotique",
+        icon: Home,
+        columns: [
+          {
+            heading: "Accès & Entrée Connectée",
+            items: [
+              {
+                title: "Serrures Connectées Intelligentes",
+                description:
+                  "Ouverture par empreinte, code PIN, badge ou smartphone",
+                href: "#serrures-connectees",
+                icon: Lock,
+                badge: "Nouveau",
+              },
+              {
+                title: "Sonnettes Vidéo Wi-Fi",
+                description:
+                  "Visiophones connectés avec détection de colis et audio bidirectionnel",
+                href: "#sonnettes-video",
+                icon: BellRing,
+              },
+              {
+                title: "Motorisation & Contrôle Portail",
+                description:
+                  "Modules connectés pour portails battants, coulissants et garages",
+                href: "#controle-portail",
+                icon: KeyRound,
+              },
+            ],
+          },
+          {
+            heading: "Surveillance & Prévention Habitat",
+            items: [
+              {
+                title: "Caméras Intérieures & Babyphone",
+                description:
+                  "Caméras Wi-Fi discrètes avec mode vie privée et suivi intelligent",
+                href: "#cameras-interieures",
+                icon: Camera,
+              },
+              {
+                title: "Capteurs Fuite d'Eau & CO",
+                description:
+                  "Alertes instantanées sur mobile en cas d'inondation ou gaz",
+                href: "#capteurs-domestiques",
                 icon: ShieldCheck,
               },
               {
-                title: "Network Tokens",
-                description: "Auto-updating card credentials",
-                href: "#tokens",
-                icon: RefreshCw,
-              },
-              {
-                title: "3D Secure Auth",
-                description: "Frictionless customer verification",
-                href: "#3ds",
-                icon: Lock,
+                title: "Kits Alarme Appartement & Villa",
+                description:
+                  "Packs prêts à poser pilotables à distance sans abonnement",
+                href: "#kits-villa",
+                icon: ShieldAlert,
               },
             ],
           },
           {
-            heading: "Developer & Operations",
+            heading: "Domotique & Simulation de Présence",
             items: [
               {
-                title: "Webhooks & Events",
-                description: "Real-time signed event streams",
-                href: "#webhooks",
-                icon: Terminal,
+                title: "Éclairage & Prises Intelligentes",
+                description:
+                  "Programmation horaire et simulation de présence pendant vos absences",
+                href: "#eclairage-connecte",
+                icon: Lightbulb,
               },
               {
-                title: "Dispute Management",
-                description: "Automated evidence submission",
-                href: "#disputes",
-                icon: BadgeCheck,
+                title: "Volets Roulants Connectés",
+                description:
+                  "Fermeture centralisée automatique à la tombée de la nuit",
+                href: "#volets-connectes",
+                icon: DoorClosed,
               },
               {
-                title: "Multi-Currency FX",
-                description: "Settle in 45+ local currencies",
-                href: "#fx",
-                icon: Repeat,
+                title: "Box Domotique & Passerelles",
+                description:
+                  "Hub central Zigbee, Matter et Wi-Fi pour piloter toute la maison",
+                href: "#box-domotique",
+                icon: Wifi,
               },
             ],
           },
         ],
       },
       {
-        id: "billing",
-        label: "Recurring Billing",
-        sublabel: "Subscriptions & usage metering",
-        icon: Repeat,
+        id: "cs",
+        label: "Informatique",
+        sublabel: "Ordinateurs, réseaux et périphériques",
+        icon: Computer,
         columns: [
           {
-            heading: "Subscription Models",
+            heading: "Ordinateurs & Postes",
             items: [
               {
-                title: "Usage-Based Metering",
-                description: "Real-time ingestion for AI & API tokens",
-                href: "#metering",
-                icon: BarChart3,
-                badge: "AI Ready",
+                title: "PC Portables",
+                description:
+                  "Ultrabooks professionnels, stations mobiles et gaming",
+                href: "#pc-portables",
+                icon: Laptop,
+                badge: "Populaire",
               },
               {
-                title: "Tiered & Seat Pricing",
-                description: "Flexible per-seat or volume brackets",
-                href: "#tiered-pricing",
-                icon: Users,
+                title: "PC de Bureau & All-in-One",
+                description:
+                  "Tours bureautiques, stations de travail et mini-PC",
+                href: "#pc-bureau",
+                icon: Computer,
               },
               {
-                title: "Customer Portal",
-                description: "Self-serve upgrades, pauses & invoices",
-                href: "#portal",
-                icon: UserCheck,
+                title: "Écrans & Moniteurs",
+                description: "Écrans FHD, QHD, 4K et moniteurs incurvés",
+                href: "#ecrans",
+                icon: Monitor,
+              },
+              {
+                title: "Composants & Stockage",
+                description: "SSD NVMe, disques durs, RAM et cartes mères",
+                href: "#composants",
+                icon: Cpu,
               },
             ],
           },
           {
-            heading: "Finance Automation",
+            heading: "Réseaux & Serveurs",
             items: [
               {
-                title: "Automated Tax",
-                description: "Calculate & collect VAT/GST globally",
-                href: "#tax",
-                icon: Percent,
+                title: "Routeurs & Bornes Wi-Fi",
+                description: "Wi-Fi 6/7 Mesh, points d'accès et répéteurs",
+                href: "#wifi",
+                icon: Wifi,
+                badge: "Wi-Fi 7",
               },
               {
-                title: "Revenue Recognition",
-                description: "ASC 606 & IFRS 15 compliant ledger",
-                href: "#rev-rec",
-                icon: FileSpreadsheet,
+                title: "Switchs & Baies Brassage",
+                description: "Switchs PoE administrables, câbles et armoires",
+                href: "#switchs",
+                icon: Network,
               },
               {
-                title: "Smart Dunning",
-                description: "Automated email & webhook recovery",
-                href: "#dunning",
-                icon: MailCheck,
+                title: "Serveurs & Stockage NAS",
+                description: "Serveurs rack, tours et solutions de sauvegarde",
+                href: "#serveurs-nas",
+                icon: Server,
+              },
+              {
+                title: "Pare-feu & Sécurité Réseau",
+                description: "Passerelles VPN et protection périmétrique",
+                href: "#pare-feu",
+                icon: Router,
               },
             ],
           },
           {
-            heading: "Quoting & Contracts",
+            heading: "Impression & Périphériques",
             items: [
               {
-                title: "Enterprise Quotes",
-                description: "Custom CPQ proposals & e-signatures",
-                href: "#quotes",
-                icon: FileSpreadsheet,
+                title: "Imprimantes & Scanners",
+                description:
+                  "Laser monochrome/couleur, jet d'encre et multifonctions",
+                href: "#imprimantes",
+                icon: Printer,
               },
               {
-                title: "Invoicing Engine",
-                description: "Hosted PDF & ACH bank-transfer invoices",
-                href: "#invoicing",
-                icon: MailCheck,
+                title: "Claviers, Souris & Audio",
+                description: "Ensembles sans fil, casques et webcams HD",
+                href: "#peripheriques",
+                icon: Keyboard,
               },
               {
-                title: "Cohort Analytics",
-                description: "MRR, net dollar retention & churn",
-                href: "#analytics",
-                icon: TrendingUp,
+                title: "Disques Externes & Clés USB",
+                description: "Stockage nomade haute vitesse et sauvegardes",
+                href: "#stockage-externe",
+                icon: HardDrive,
+              },
+              {
+                title: "Onduleurs & Alimentation",
+                description:
+                  "Protection électrique UPS pour postes et serveurs",
+                href: "#onduleurs",
+                icon: Mouse,
               },
             ],
           },
         ],
       },
       {
-        id: "banking",
-        label: "Embedded Finance",
-        sublabel: "Cards, treasury & capital",
-        icon: Landmark,
+        id: "vidSurveillance",
+        label: "Vidéosurveillance",
+        sublabel: "Caméras IP, enregistreurs NVR et supervision",
+        icon: Camera,
         columns: [
           {
-            heading: "Financial Services",
+            heading: "Caméras de Surveillance",
             items: [
               {
-                title: "Card Issuing",
-                description: "Create physical & virtual commercial cards",
-                href: "#issuing",
-                icon: CreditCard,
+                title: "Caméras IP PoE",
+                description:
+                  "Haute définition 4K, vision nocturne couleur et IA",
+                href: "#cameras-ip",
+                icon: Cctv,
+                badge: "4K Ultra HD",
               },
               {
-                title: "Treasury Accounts",
-                description: "Yield-bearing business accounts via API",
-                href: "#treasury",
-                icon: PiggyBank,
+                title: "Caméras Dômes & Tourelles",
+                description: "Anti-vandalisme IK10 pour intérieur et extérieur",
+                href: "#cameras-domes",
+                icon: Aperture,
               },
               {
-                title: "Instant Capital",
-                description: "Pre-approved financing for your merchants",
-                href: "#capital",
-                icon: TrendingUp,
+                title: "Caméras Motorisées PTZ",
+                description:
+                  "Zoom optique puissant et suivi automatique à 360°",
+                href: "#cameras-ptz",
+                icon: Video,
+              },
+              {
+                title: "Caméras Wi-Fi & Solaires",
+                description: "Installation autonome sans câblage réseau",
+                href: "#cameras-wifi",
+                icon: Camera,
               },
             ],
           },
           {
-            heading: "Compliance & Risk",
+            heading: "Enregistrement & Stockage",
             items: [
               {
-                title: "KYC / KYB Onboarding",
-                description: "Verify business identities in seconds",
-                href: "#kyc",
-                icon: BadgeCheck,
+                title: "Enregistreurs NVR & DVR",
+                description:
+                  "Enregistreurs 4, 8, 16 et 32 canaux avec PoE intégré",
+                href: "#enregistreurs-nvr",
+                icon: Server,
               },
               {
-                title: "Spend Controls",
-                description: "Programmatic velocity & MCC limits",
-                href: "#spend",
-                icon: Sliders,
+                title: "Disques Durs Surveillance",
+                description: "Disques dédiés à l'enregistrement continu 24h/24",
+                href: "#hdd-surveillance",
+                icon: Disc,
+              },
+              {
+                title: "Kits Vidéosurveillance Complets",
+                description: "Packs prêts à installer caméras + NVR + câbles",
+                href: "#kits-videosurveillance",
+                icon: ShieldCheck,
               },
             ],
           },
           {
-            heading: "Treasury & Liquidity",
+            heading: "Accessoires & Supervision",
             items: [
               {
-                title: "Instant Wire & ACH",
-                description: "Same-day settlement rails",
-                href: "#wires",
-                icon: ArrowRight,
+                title: "Switchs PoE & Injecteurs",
+                description:
+                  "Alimentation longue portée jusqu'à 250m pour caméras",
+                href: "#switchs-poe",
+                icon: Network,
               },
               {
-                title: "Yield Vaults",
-                description: "Automated overnight treasury sweeps",
-                href: "#yield",
-                icon: Landmark,
+                title: "Câbles Coaxiaux, RJ45 & Boîtiers",
+                description:
+                  "Câblage extérieur, baluns et boîtes de jonction étanches",
+                href: "#accessoires-video",
+                icon: HardDrive,
               },
               {
-                title: "Ledger API",
-                description: "Double-entry programmable accounting",
-                href: "#ledger",
-                icon: Table,
+                title: "Logiciels & Supervision Mobile",
+                description: "Visualisation temps réel sur PC, iOS et Android",
+                href: "#supervision-mobile",
+                icon: Smartphone,
               },
             ],
           },
         ],
       },
-    ],
-    footerLinks: [
-      { label: "Book a live architecture demo", href: "#demo", icon: Video },
-      { label: "Compare all platform plans", href: "#compare", icon: Table },
-      {
-        label: "Explore interactive sandbox",
-        href: "#sandbox",
-        icon: Terminal,
-      },
-    ],
-  },
-  {
-    id: "solutions",
-    label: "Solutions",
-    tabs: [
-      {
-        id: "by-stage",
-        label: "By Company Stage",
-        sublabel: "Startups to Fortune 500",
-        icon: Building2,
-        columns: [
-          {
-            heading: "Growth Stage",
-            items: [
-              {
-                title: "Enterprise",
-                description: "Custom SLAs, dedicated TAM & multi-entity",
-                href: "#enterprise-stage",
-                icon: Building,
-              },
-              {
-                title: "Mid-Market",
-                description: "Automate manual finance operations fast",
-                href: "#mid-market",
-                icon: Briefcase,
-              },
-              {
-                title: "Startups",
-                description: "Launch in hours with zero upfront fees",
-                href: "#startups",
-                icon: Rocket,
-                badge: "$50k Credits",
-              },
-            ],
-          },
-          {
-            heading: "Business Models",
-            items: [
-              {
-                title: "B2B SaaS",
-                description: "Quotes, contracts, ACH & invoicing",
-                href: "#b2b-saas",
-                icon: Cloud,
-              },
-              {
-                title: "Marketplaces",
-                description: "Multi-party split payments & escrow",
-                href: "#marketplaces",
-                icon: Store,
-              },
-              {
-                title: "AI & Compute",
-                description: "Prepaid credits & high-volume metering",
-                href: "#ai-compute",
-                icon: Sparkles,
-              },
-            ],
-          },
-          {
-            heading: "Global Expansion",
-            items: [
-              {
-                title: "Cross-Border Commerce",
-                description: "Local payment methods in 195 countries",
-                href: "#cross-border",
-                icon: Globe,
-              },
-              {
-                title: "Platforms & Connect",
-                description: "White-label onboarding for SaaS",
-                href: "#connect",
-                icon: Layers,
-              },
-              {
-                title: "Embedded Checkout",
-                description: "One-click conversion on web & mobile",
-                href: "#embedded-checkout",
-                icon: CreditCard,
-              },
-            ],
-          },
-        ],
-      },
-      {
-        id: "by-industry",
-        label: "By Industry",
-        sublabel: "Tailored vertical workflows",
-        icon: Briefcase,
-        columns: [
-          {
-            heading: "Commerce & Media",
-            items: [
-              {
-                title: "E-Commerce & Retail",
-                description: "Omnichannel POS + online checkout",
-                href: "#ecommerce",
-                icon: ShoppingCart,
-              },
-              {
-                title: "Creator Economy",
-                description: "Instant payouts to 10M+ creators",
-                href: "#creators",
-                icon: Sparkles,
-              },
-            ],
-          },
-          {
-            heading: "Regulated Sectors",
-            items: [
-              {
-                title: "Healthcare & Telehealth",
-                description: "HIPAA-eligible billing infrastructure",
-                href: "#healthcare",
-                icon: HeartPulse,
-              },
-              {
-                title: "Logistics & Mobility",
-                description: "Real-time driver payouts & fleet cards",
-                href: "#logistics",
-                icon: Truck,
-              },
-            ],
-          },
-          {
-            heading: "Digital Services",
-            items: [
-              {
-                title: "Hospitality & Travel",
-                description: "Multi-currency booking & split payouts",
-                href: "#hospitality",
-                icon: Globe,
-              },
-              {
-                title: "Education & EdTech",
-                description: "Tuition installments & global student billing",
-                href: "#edtech",
-                icon: Building2,
-              },
-            ],
-          },
-        ],
-      },
-    ],
-    footerLinks: [
-      {
-        label: "Talk to an industry specialist",
-        href: "#specialist",
-        icon: MessageSquare,
-      },
-      { label: "View partner directory", href: "#partners", icon: Handshake },
     ],
   },
   {
     id: "pricing",
-    label: "Pricing",
-    href: "#pricing",
+    label: "Services",
+    href: "#services",
   },
   {
     id: "enterprise",
-    label: "Enterprise",
-    href: "#enterprise",
+    label: "À Propos",
+    href: "#a-propos",
+  },
+  {
+    id: "contact",
+    label: "Contact",
+    href: "#contact",
   },
 ];
 
 // ============================================================================
-// MAIN COMPONENT: Navbar
+// COMPOSANT PRINCIPAL : Navbar
 // ============================================================================
 
 export function Navbar({
@@ -543,14 +610,14 @@ export function Navbar({
     activeNavItem?.tabs?.[0] ||
     null;
 
-  // Trigger navigation feedback
+  // Retour visuel lors de la navigation
   const handleSelectLink = (label: string, href?: string) => {
     setActiveNavId(null);
     setMobileDrawerOpen(false);
     if (onNavigate) {
       onNavigate(label, href);
     }
-    setToastMessage(`Navigated to ${label}`);
+    setToastMessage(`Navigation vers ${label}`);
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => setToastMessage(null), 2600);
   };
@@ -594,7 +661,7 @@ export function Navbar({
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+    <div className=" bg-slate-50 text-forbg-foreground flex flex-col">
       {/* =================================================================== */}
       {/* STICKY TOP NAVIGATION BAR (Light Mode Only, #008BBB Accent)         */}
       {/* =================================================================== */}
@@ -606,25 +673,19 @@ export function Navbar({
           <div className="flex items-center justify-between h-16">
             {/* Brand + Desktop Primary Nav */}
             <div className="flex items-center gap-8">
-              <a
-                href="#top"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleSelectLink(brandName, "#top");
-                }}
-                className="flex items-center gap-2.5 focus:outline-none group"
-              >
-                <span className="w-8 h-8 rounded bg-[#008BBB] text-white flex items-center justify-center shadow-sm group-hover:bg-[#00739B] transition-colors">
-                  <Layers className="w-4 h-4" />
-                </span>
-                <span className="font-extrabold text-lg tracking-tight text-slate-900">
-                  {brandName}
-                </span>
-              </a>
+              <Link href={"/"}>
+                <Image
+                  src={"/assets/logo-domtic.png"}
+                  alt={"Logo Domtic"}
+                  width={474}
+                  height={237}
+                  className="h-16 w-auto"
+                />
+              </Link>
 
-              {/* Desktop Navigation Triggers (Click-Only) */}
+              {/* Déclencheurs de navigation bureau (Clic uniquement) */}
               <nav
-                aria-label="Main Navigation"
+                aria-label="Navigation principale"
                 className="hidden lg:flex items-center gap-1"
               >
                 {navItems.map((item) => {
@@ -640,9 +701,9 @@ export function Navbar({
                       aria-expanded={hasDropdown ? isOpen : undefined}
                       aria-haspopup={hasDropdown ? "menu" : undefined}
                       onClick={() => handleDesktopTriggerClick(item)}
-                      className={`px-3.5 py-2 rounded text-sm font-semibold inline-flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008BBB] ${
+                      className={`px-3.5 py-2 rounded text-sm font-bold inline-flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
                         isOpen
-                          ? "bg-[#008BBB]/10 text-[#006A8E]"
+                          ? "bg-primary/10 text-primary"
                           : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
                       }`}
                     >
@@ -651,7 +712,7 @@ export function Navbar({
                         <ChevronDown
                           className={`w-4 h-4 transition-transform duration-200 ${
                             isOpen
-                              ? "rotate-180 text-[#008BBB]"
+                              ? "rotate-180 text-primary"
                               : "text-slate-400"
                           }`}
                         />
@@ -662,29 +723,22 @@ export function Navbar({
               </nav>
             </div>
 
-            {/* Right Desktop CTA Actions */}
+            {/* Boutons d'action à droite (Bureau) */}
             <div className="hidden lg:flex items-center gap-3">
               <button
                 type="button"
-                onClick={() => handleSelectLink("Sign in", "#signin")}
-                className="px-3.5 py-2 rounded text-sm font-semibold text-slate-700 hover:text-slate-950 hover:bg-slate-100 transition-colors"
+                onClick={() => handleSelectLink("Essai gratuit", "#signup")}
+                className="px-4 py-2 rounded bg-primary hover:bg-[#00739B] text-white text-sm font-bold shadow-sm transition-colors cursor-pointer"
               >
-                Sign in
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSelectLink("Start Free Trial", "#signup")}
-                className="px-4 py-2 rounded bg-[#008BBB] hover:bg-[#00739B] text-white text-sm font-bold shadow-sm transition-colors"
-              >
-                Start Free Trial
+                Faire un Devis
               </button>
             </div>
 
-            {/* Mobile Drawer Trigger */}
+            {/* Bouton ouverture menu mobile */}
             <div className="flex lg:hidden items-center">
               <button
                 type="button"
-                aria-label="Open Navigation Menu"
+                aria-label="Ouvrir le menu de navigation"
                 aria-expanded={mobileDrawerOpen}
                 onClick={() => setMobileDrawerOpen(true)}
                 className="p-2.5 rounded text-slate-700 hover:bg-slate-100 transition-colors"
@@ -696,25 +750,25 @@ export function Navbar({
         </div>
 
         {/* ================================================================= */}
-        {/* DESKTOP TABBED MEGA MENU DROPDOWN PANEL                           */}
+        {/* PANNEAU MÉGA MENU À ONGLETS (BUREAU)                              */}
         {/* ================================================================= */}
         {activeNavItem && activeTab && (
           <div
             role="region"
-            aria-label={`${activeNavItem.label} Mega Menu`}
-            className="hidden lg:block absolute left-0 right-0 top-full bg-white border-b border-slate-200 shadow-2xl z-40"
+            aria-label={`Méga menu ${activeNavItem.label}`}
+            className="hidden lg:block absolute left-0 right-0 top-full bg-white border-b border-slate-200 shadow z-40"
           >
             <div className="max-w-7xl mx-auto">
-              <div className="grid grid-cols-12 min-h-[340px]">
-                {/* 1. LEFT VERTICAL TAB RAIL (3 Columns) */}
+              <div className="grid grid-cols-12 min-h-[400px]">
+                {/* 1. RAIL D'ONGLETS VERTICAL À GAUCHE (3 Colonnes) */}
                 <div
                   role="tablist"
                   aria-orientation="vertical"
                   className="col-span-3 bg-slate-50 border-r border-slate-200 p-4 flex flex-col justify-between"
                 >
                   <div className="space-y-1">
-                    <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      Select Suite
+                    <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      Choisir une catégorie
                     </div>
                     {activeNavItem.tabs!.map((tab) => {
                       const TabIcon = tab.icon;
@@ -727,9 +781,9 @@ export function Navbar({
                           role="tab"
                           aria-selected={isTabActive}
                           onClick={() => setActiveTabId(tab.id)}
-                          className={`w-full text-left px-3.5 py-3 rounded flex items-center justify-between transition-all group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#008BBB] ${
+                          className={`w-full text-left px-3.5 py-3 rounded flex items-center justify-between transition-all group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
                             isTabActive
-                              ? "bg-white shadow-sm ring-1 ring-[#008BBB]/40 text-[#006A8E]"
+                              ? "bg-white shadow-sm ring-1 ring-primary/40 text-primary"
                               : "text-slate-700 hover:bg-white/70 hover:text-slate-950"
                           }`}
                         >
@@ -737,8 +791,8 @@ export function Navbar({
                             <div
                               className={`p-2 rounded transition-colors ${
                                 isTabActive
-                                  ? "bg-[#008BBB] text-white"
-                                  : "bg-slate-200/70 text-slate-600 group-hover:text-slate-900"
+                                  ? "bg-primary text-white"
+                                  : "bg-slate-200/70 text-slate-600 group-hover:text-forbg-foreground"
                               }`}
                             >
                               <TabIcon className="w-4 h-4" />
@@ -755,7 +809,7 @@ export function Navbar({
                           <ChevronRight
                             className={`w-4 h-4 transition-transform ${
                               isTabActive
-                                ? "translate-x-0.5 text-[#008BBB]"
+                                ? "translate-x-0.5 text-primary"
                                 : "opacity-0 group-hover:opacity-100 text-slate-400"
                             }`}
                           />
@@ -772,7 +826,7 @@ export function Navbar({
                 >
                   {activeTab.columns.map((column) => (
                     <div key={column.heading}>
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-2">
+                      <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500 mb-3 px-2">
                         {column.heading}
                       </h4>
                       <div className="space-y-1">
@@ -791,19 +845,19 @@ export function Navbar({
                               }}
                               className="flex items-start gap-3 p-2.5 rounded hover:bg-slate-50 transition-colors group"
                             >
-                              <div className="p-2 rounded bg-slate-100 text-slate-700 group-hover:bg-[#008BBB] group-hover:text-white transition-colors mt-0.5 shrink-0">
+                              <div className="p-2 rounded bg-slate-100 text-slate-700 group-hover:bg-primary group-hover:text-white transition-colors mt-0.5 shrink-0">
                                 <ItemIcon className="w-4 h-4" />
                               </div>
                               <div>
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="text-sm font-bold text-slate-900 group-hover:text-[#006A8E] transition-colors">
+                                  <span className="text-sm font-bold text-forbg-foreground group-hover:text-primary transition-colors">
                                     {item.title}
                                   </span>
-                                  {item.badge && (
-                                    <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-[#008BBB]/10 text-[#006A8E] border border-[#008BBB]/25">
+                                  {/*item.badge && (
+                                    <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-primary/10 text-primary border border-primary/25">
                                       {item.badge}
                                     </span>
-                                  )}
+                                  )*/}
                                 </div>
                                 <p className="text-xs text-slate-500 mt-0.5 leading-snug">
                                   {item.description}
@@ -817,32 +871,6 @@ export function Navbar({
                   ))}
                 </div>
               </div>
-
-              {/* 3. PERSISTENT BOTTOM UTILITY BAR */}
-              {activeNavItem.footerLinks &&
-                activeNavItem.footerLinks.length > 0 && (
-                  <div className="bg-slate-50 px-6 py-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex flex-wrap items-center gap-6">
-                      {activeNavItem.footerLinks.map((fl) => {
-                        const FooterIcon = fl.icon;
-                        return (
-                          <button
-                            key={fl.label}
-                            type="button"
-                            onClick={() => handleSelectLink(fl.label, fl.href)}
-                            className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-[#006A8E] transition-colors"
-                          >
-                            <FooterIcon className="w-3.5 h-3.5 text-[#008BBB]" />
-                            <span>{fl.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <span className="text-[11px] font-medium text-slate-500">
-                      All systems operational • API v2026.4
-                    </span>
-                  </div>
-                )}
             </div>
           </div>
         )}
@@ -853,7 +881,7 @@ export function Navbar({
         <div
           aria-hidden="true"
           onClick={() => setActiveNavId(null)}
-          className="hidden lg:block fixed inset-0 top-16 bg-slate-900/15 backdrop-blur-[1px] z-30"
+          className="hidden lg:block fixed inset-0 top-16 bg-foreground/15 backdrop-blur-[1px] z-30"
         />
       )}
 
@@ -865,22 +893,22 @@ export function Navbar({
           <div
             aria-hidden="true"
             onClick={() => setMobileDrawerOpen(false)}
-            className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm"
+            className="fixed inset-0 bg-foreground/50 backdrop-blur-sm"
           />
 
           <div className="fixed inset-y-0 right-0 w-full max-w-sm bg-white shadow-2xl flex flex-col border-l border-slate-200">
             <div className="flex items-center justify-between px-5 h-16 border-b border-slate-200">
               <div className="flex items-center gap-2">
-                <span className="w-7 h-7 rounded bg-[#008BBB] text-white flex items-center justify-center">
+                <span className="w-7 h-7 rounded bg-primary text-white flex items-center justify-center">
                   <Layers className="w-3.5 h-3.5" />
                 </span>
-                <span className="font-extrabold text-base text-slate-900">
+                <span className="font-extrabold text-base text-forbg-foreground">
                   {brandName}
                 </span>
               </div>
               <button
                 type="button"
-                aria-label="Close Mobile Menu"
+                aria-label="Fermer le menu mobile"
                 onClick={() => setMobileDrawerOpen(false)}
                 className="p-2 rounded text-slate-500 hover:bg-slate-100"
               >
@@ -917,12 +945,12 @@ export function Navbar({
                       onClick={() =>
                         setExpandedMobileNavId(isExpanded ? null : item.id)
                       }
-                      className="w-full px-4 py-3.5 flex items-center justify-between font-bold text-sm text-slate-900"
+                      className="w-full px-4 py-3.5 flex items-center justify-between font-bold text-sm text-forbg-foreground"
                     >
                       <span>{item.label}</span>
                       <ChevronDown
                         className={`w-4 h-4 text-slate-500 transition-transform ${
-                          isExpanded ? "rotate-180 text-[#008BBB]" : ""
+                          isExpanded ? "rotate-180 text-primary" : ""
                         }`}
                       />
                     </button>
@@ -934,7 +962,7 @@ export function Navbar({
                             key={tab.id}
                             className="rounded border border-slate-200 p-3 bg-slate-50/60"
                           >
-                            <div className="text-xs font-bold uppercase tracking-wider text-[#006A8E] mb-2">
+                            <div className="text-xs font-bold uppercase tracking-wider text-primary mb-2">
                               {tab.label}
                             </div>
                             <div className="space-y-1">
@@ -950,7 +978,7 @@ export function Navbar({
                                         link.href,
                                       )
                                     }
-                                    className="block w-full text-left py-1.5 px-2 rounded text-xs font-bold text-slate-800 hover:bg-white hover:text-[#006A8E]"
+                                    className="block w-full text-left py-1.5 px-2 rounded text-xs font-bold text-slate-800 hover:bg-white hover:text-primary"
                                   >
                                     {link.title}
                                   </button>
@@ -968,73 +996,20 @@ export function Navbar({
             <div className="p-4 border-t border-slate-200 bg-slate-50 grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => handleSelectLink("Sign In", "#signin")}
+                onClick={() => handleSelectLink("Connexion", "#signin")}
                 className="w-full py-2.5 px-4 rounded border border-slate-300 bg-white font-semibold text-sm text-slate-800 hover:bg-slate-100"
               >
-                Sign In
+                Faire un devis
               </button>
               <button
                 type="button"
-                onClick={() => handleSelectLink("Get Started", "#signup")}
-                className="w-full py-2.5 px-4 rounded bg-[#008BBB] hover:bg-[#00739B] font-bold text-sm text-white shadow-sm"
+                onClick={() => handleSelectLink("Commencer", "#signup")}
+                className="w-full py-2.5 px-4 rounded bg-primary hover:bg-[#00739B] font-bold text-sm text-white shadow-sm"
               >
-                Get Started
+                Commencer
               </button>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* =================================================================== */}
-      {/* PREVIEW STAGE CONTENT                                               */}
-      {/* =================================================================== */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-white rounded border border-slate-200 p-6 sm:p-8 shadow-sm">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded text-xs font-bold bg-[#008BBB]/10 text-[#006A8E] border border-[#008BBB]/25 mb-3">
-            <span className="w-2 h-2 rounded-full bg-[#008BBB]" />
-            <span>Base UI + shadcn/ui • Click-Only Trigger • Light Mode</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            SaaS Vertical Left-Rail Tabbed Mega Menu
-          </h1>
-          <p className="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
-            Click <strong>Products</strong> or <strong>Solutions</strong> in the
-            navigation bar above to open the mega menu, then click any vertical
-            tab on the left rail to switch the 3-column feature grid.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveNavId("products");
-                setActiveTabId("payments");
-              }}
-              className="px-4 py-2.5 rounded bg-[#008BBB] hover:bg-[#00739B] text-white text-sm font-bold shadow-sm transition-colors"
-            >
-              Open Products Menu
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveNavId("solutions");
-                setActiveTabId("by-stage");
-              }}
-              className="px-4 py-2.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-bold transition-colors"
-            >
-              Open Solutions Menu
-            </button>
-          </div>
-        </div>
-      </main>
-
-      {/* Navigation Feedback Toast */}
-      {toastMessage && (
-        <div
-          role="status"
-          className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded shadow-xl flex items-center gap-2.5 text-sm font-semibold border border-slate-700"
-        >
-          <Compass className="w-4 h-4 text-[#008BBB]" />
-          <span>{toastMessage}</span>
         </div>
       )}
     </div>

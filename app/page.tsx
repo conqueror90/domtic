@@ -1,5 +1,11 @@
-import Image from "next/image";
+import LogoCloudDemo from "@/components/shadcn-space/blocks/logo-cloud-01/logo-cloud";
+import { DomticHero } from "./Components/Hero";
 
 export default function Home() {
-  return <div>Hello World</div>;
+  return (
+    <>
+      <DomticHero />
+      <LogoCloudDemo />
+    </>
+  );
 }
