@@ -23,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full bg-slate-50 flex flex-col">
         <Navbar />
-        {children}
+        <main className="pt-16">{children}</main>
         <Footer />
         <BackToTopButton />
       </body>
