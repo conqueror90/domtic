@@ -588,7 +588,7 @@ const DEFAULT_NAV_ITEMS: NavItem[] = [
 // ============================================================================
 
 export function Navbar({
-  brandName = "NexusCloud",
+  brandName = "Domtic",
   navItems = DEFAULT_NAV_ITEMS,
   onNavigate,
 }: NavbarProps) {
@@ -899,12 +899,15 @@ export function Navbar({
           <div className="fixed inset-y-0 right-0 w-full max-w-sm bg-white shadow-2xl flex flex-col border-l border-slate-200">
             <div className="flex items-center justify-between px-5 h-16 border-b border-slate-200">
               <div className="flex items-center gap-2">
-                <span className="w-7 h-7 rounded bg-primary text-white flex items-center justify-center">
-                  <Layers className="w-3.5 h-3.5" />
-                </span>
-                <span className="font-extrabold text-base text-forbg-foreground">
-                  {brandName}
-                </span>
+                <Link href={"/"}>
+                  <Image
+                    src={"/assets/logo-domtic.png"}
+                    alt={"Logo Domtic"}
+                    width={474}
+                    height={237}
+                    className="h-16 w-auto"
+                  />
+                </Link>
               </div>
               <button
                 type="button"

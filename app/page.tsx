@@ -2,6 +2,7 @@ import LogoCloudDemo from "@/components/shadcn-space/blocks/logo-cloud-01/logo-c
 import { DomticHero } from "./Components/Hero";
 import ServicesSection from "./Components/Home/Services";
 import PortfolioSection from "./Components/Home/Portfolio";
+import StatsSection from "./Components/Home/Stats";
 
 export default function Home() {
   return (
@@ -9,6 +10,7 @@ export default function Home() {
       <DomticHero />
       <LogoCloudDemo />
       <ServicesSection />
+      <StatsSection />
       <PortfolioSection />
     </>
   );
