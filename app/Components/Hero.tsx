@@ -3,6 +3,9 @@
 import React, { useState } from "react";
 import { ShieldCheck, ArrowRight } from "lucide-react";
 import HeroImages from "./Home/HeroImages";
+import Link from "next/link";
+import { cn } from "cn";
+import { buttonVariants } from "@/components/ui/button";
 
 // ============================================================================
 // COMPOSANT HERO DOMTIC (SPLIT + IMAGE)
@@ -55,20 +58,26 @@ export function DomticHero({
 
               {/* Boutons d'action */}
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  type="button"
-                  className="w-full sm:w-auto px-6 py-3.5 rounded bg-primary hover:bg-[#00739B] text-white font-bold text-sm shadow-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+                <Link
+                  href="/produits"
+                  className={cn(
+                    buttonVariants({ size: "xl", variant: "default" }),
+                    "w-full sm:w-auto",
+                  )}
                 >
                   <span>Demander un Devis Gratuit</span>
                   <ArrowRight className="w-4 h-4" />
-                </button>
+                </Link>
 
-                <button
-                  type="button"
-                  className="w-full sm:w-auto px-6 py-3.5 rounded bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+                <Link
+                  href="/produits"
+                  className={cn(
+                    buttonVariants({ size: "xl", variant: "outline" }),
+                    "w-full sm:w-auto",
+                  )}
                 >
                   <span>Voir nos Équipements</span>
-                </button>
+                </Link>
               </div>
 
               {/* Points de réassurance */}
