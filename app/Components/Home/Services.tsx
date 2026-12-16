@@ -83,19 +83,18 @@ export function ServicesSection({
         {/* En-tête concis */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <span className="inline-block px-3 py-1 rounded bg-[#008BBB]/10 text-[#008BBB] text-[11px] font-bold uppercase tracking-wider mb-2">
+            <span className="inline-block px-3 py-1 rounded bg-primary/10 text-primary text-[11px] font-bold uppercase tracking-wider mb-2">
               Nos Services
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              De l’étude à la{" "}
-              <span className="text-[#008BBB]">maintenance</span>
+              De l’étude à la <span className="text-primary">maintenance</span>
             </h2>
           </div>
 
           <button
             type="button"
             onClick={() => notify("Demander un devis")}
-            className="px-5 py-2.5 rounded bg-[#008BBB] hover:bg-[#00739B] text-white text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer self-start sm:self-auto"
+            className="px-5 py-2.5 rounded bg-primary hover:bg-[#00739B] text-white text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer self-start sm:self-auto"
           >
             <span>Demander un Devis</span>
             <ArrowRight className="w-4 h-4" />
@@ -109,10 +108,10 @@ export function ServicesSection({
             return (
               <div
                 key={service.id}
-                className="bg-white rounded border border-slate-200 hover:border-[#008BBB] p-6 transition-colors group"
+                className="bg-white rounded border border-slate-200 hover:border-primary p-6 transition-colors group cursor-pointer"
               >
                 <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded bg-[#008BBB]/10 text-[#008BBB] group-hover:bg-[#008BBB] group-hover:text-white flex items-center justify-center transition-colors">
+                  <div className="w-10 h-10 rounded bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white flex items-center justify-center transition-colors">
                     <Icon className="w-5 h-5" />
                   </div>
                   <span className="text-xs font-extrabold text-slate-300">

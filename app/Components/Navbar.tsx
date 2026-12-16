@@ -49,6 +49,8 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "cn";
 
 // ============================================================================
 // INTERFACES TYPESCRIPT
@@ -103,11 +105,12 @@ const DEFAULT_NAV_ITEMS: NavItem[] = [
   {
     id: "accueil",
     label: "Accueil",
-    href: "#accueil",
+    href: "/",
   },
   {
-    id: "products",
+    id: "produits",
     label: "Produits",
+    href: "/produits",
     tabs: [
       {
         id: "alarms",
@@ -568,19 +571,19 @@ const DEFAULT_NAV_ITEMS: NavItem[] = [
     ],
   },
   {
-    id: "pricing",
+    id: "services",
     label: "Services",
-    href: "#services",
+    href: "/services",
   },
   {
-    id: "enterprise",
+    id: "apropos",
     label: "À Propos",
-    href: "#a-propos",
+    href: "/a-propos",
   },
   {
     id: "contact",
     label: "Contact",
-    href: "#contact",
+    href: "/contact",
   },
 ];
 
@@ -597,7 +600,7 @@ export function Navbar({
   const [activeTabId, setActiveTabId] = useState<string | null>(null);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [expandedMobileNavId, setExpandedMobileNavId] = useState<string | null>(
-    "products",
+    "produits",
   );
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -606,12 +609,14 @@ export function Navbar({
 
   const pathname = usePathname();
 
-  const isActive = (href?: string) => {
-    if (!href) return false;
+  const isActive = (item: NavItem) => {
+    if (item.id === "produits") {
+      return pathname === "/produits" || pathname.startsWith("/produits/");
+    }
 
-    if (href === "/") return pathname === "/";
+    if (!item.href || item.href.startsWith("#")) return false;
 
-    return pathname === href || pathname.startsWith(`${href}/`);
+    return pathname === item.href || pathname.startsWith(`${item.href}/`);
   };
 
   const activeNavItem =
@@ -700,35 +705,42 @@ export function Navbar({
                 className="hidden lg:flex items-center gap-1"
               >
                 {navItems.map((item) => {
-                  const hasDropdown = Boolean(
-                    item.tabs && item.tabs.length > 0,
-                  );
+                  const hasDropdown = Boolean(item.tabs?.length);
                   const isOpen = activeNavId === item.id;
+                  const isCurrentPage = isActive(item);
 
-                  return (
+                  const className = `px-3.5 py-2 rounded text-sm font-bold inline-flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
+                    isOpen || isCurrentPage
+                      ? "bg-primary/10 text-primary"
+                      : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
+                  }`;
+
+                  return hasDropdown ? (
                     <button
                       key={item.id}
                       type="button"
-                      aria-expanded={hasDropdown ? isOpen : undefined}
-                      aria-haspopup={hasDropdown ? "menu" : undefined}
+                      aria-expanded={isOpen}
+                      aria-haspopup="true"
                       onClick={() => handleDesktopTriggerClick(item)}
-                      className={`px-3.5 py-2 rounded text-sm font-bold inline-flex items-center gap-1.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
-                        isOpen
-                          ? "bg-primary/10 text-primary"
-                          : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
-                      }`}
+                      className={className}
                     >
                       <span>{item.label}</span>
-                      {hasDropdown && (
-                        <ChevronDown
-                          className={`w-4 h-4 transition-transform duration-200 ${
-                            isOpen
-                              ? "rotate-180 text-primary"
-                              : "text-slate-400"
-                          }`}
-                        />
-                      )}
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform ${
+                          isOpen ? "rotate-180 text-primary" : "text-slate-400"
+                        }`}
+                      />
                     </button>
+                  ) : (
+                    <Link
+                      key={item.id}
+                      href={item.href ?? "/"}
+                      onClick={() => setActiveNavId(null)}
+                      aria-current={isCurrentPage ? "page" : undefined}
+                      className={className}
+                    >
+                      {item.label}
+                    </Link>
                   );
                 })}
               </nav>
@@ -736,12 +748,24 @@ export function Navbar({
 
             {/* Boutons d'action à droite (Bureau) */}
             <div className="hidden lg:flex items-center gap-3">
+              <Link
+                href="/produits"
+                className={cn(
+                  buttonVariants({ size: "lg", variant: "default" }),
+                  "w-44",
+                )}
+                onClick={() => {
+                  setActiveNavId(null);
+                  setActiveTabId(null);
+                }}
+              >
+                Catalogue Produits
+              </Link>
               <button
                 type="button"
-                onClick={() => handleSelectLink("Essai gratuit", "#signup")}
-                className="px-4 py-2 rounded bg-primary hover:bg-[#00739B] text-white text-sm font-bold shadow-sm transition-colors cursor-pointer"
+                className="w-44 py-2.5 px-4 rounded border border-slate-300 bg-white font-semibold text-sm text-slate-800 hover:bg-slate-100 cursor-pointer"
               >
-                Faire un Devis
+                Faire un devis
               </button>
             </div>
 
@@ -882,6 +906,19 @@ export function Navbar({
                   ))}
                 </div>
               </div>
+              <div className="sm:flex hidden text-xs border-b border-t border-slate-200 px-4 py-2.5 items-center justify-between">
+                <Link
+                  prefetch={false}
+                  href="/produits"
+                  onClick={() => {
+                    setActiveNavId(null);
+                    setActiveTabId(null);
+                  }}
+                  className="ml-auto font-bold text-foreground hover:text-primary transition-colors"
+                >
+                  Voir tout le catalogue →
+                </Link>
+              </div>
             </div>
           </div>
         )}
@@ -937,15 +974,22 @@ export function Navbar({
                 const isExpanded = expandedMobileNavId === item.id;
 
                 if (!hasTabs) {
+                  const currentPage = isActive(item);
+
                   return (
-                    <button
+                    <Link
                       key={item.id}
-                      type="button"
-                      onClick={() => handleSelectLink(item.label, item.href)}
-                      className="w-full text-left px-4 py-3 rounded font-bold text-sm text-slate-800 hover:bg-slate-100 transition-colors"
+                      href={item.href ?? "/"}
+                      onClick={() => setMobileDrawerOpen(false)}
+                      aria-current={currentPage ? "page" : undefined}
+                      className={`block w-full text-left px-4 py-3 rounded font-bold text-sm transition-colors ${
+                        currentPage
+                          ? "bg-primary/10 text-primary"
+                          : "text-slate-800 hover:bg-slate-100"
+                      }`}
                     >
                       {item.label}
-                    </button>
+                    </Link>
                   );
                 }
 
@@ -1016,13 +1060,13 @@ export function Navbar({
               >
                 Faire un devis
               </button>
-              <button
+              {/* <button
                 type="button"
                 onClick={() => handleSelectLink("Commencer", "#signup")}
-                className="w-full py-2.5 px-4 rounded bg-primary hover:bg-[#00739B] font-bold text-sm text-white shadow-sm"
+                className="w-full py-2.5 px-4 rounded bg-primary hover:bg-primary font-bold text-sm text-white shadow-sm"
               >
                 Commencer
-              </button>
+              </button>*/}
             </div>
           </div>
         </div>

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { ShieldCheck, ArrowRight } from "lucide-react";
+import HeroImages from "./Home/HeroImages";
 
 // ============================================================================
 // COMPOSANT HERO DOMTIC (SPLIT + IMAGE)
@@ -36,14 +37,14 @@ export function DomticHero({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Colonne Gauche : Message Principal & CTAs */}
             <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-[#008BBB]/10 border border-[#008BBB]/25 text-[#008BBB] text-xs font-bold">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-primary/10 border border-primary/25 text-primary text-xs font-bold">
                 <ShieldCheck className="w-4 h-4" />
                 <span>Sécurité Électronique, Domotique & Réseaux</span>
               </div>
 
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.12]">
                 Protégez et connectez vos espaces en{" "}
-                <span className="text-[#008BBB]">toute sérénité.</span>
+                <span className="text-primary">toute sérénité.</span>
               </h1>
 
               <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
@@ -56,8 +57,7 @@ export function DomticHero({
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="button"
-                  onClick={() => triggerAction("Demande de devis gratuit")}
-                  className="w-full sm:w-auto px-6 py-3.5 rounded bg-[#008BBB] hover:bg-[#00739B] text-white font-bold text-sm shadow-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+                  className="w-full sm:w-auto px-6 py-3.5 rounded bg-primary hover:bg-[#00739B] text-white font-bold text-sm shadow-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <span>Demander un Devis Gratuit</span>
                   <ArrowRight className="w-4 h-4" />
@@ -65,10 +65,7 @@ export function DomticHero({
 
                 <button
                   type="button"
-                  onClick={() =>
-                    triggerAction("Explorer le catalogue produits")
-                  }
-                  className="w-full sm:w-auto px-5 py-3.5 rounded bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+                  className="w-full sm:w-auto px-6 py-3.5 rounded bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <span>Voir nos Équipements</span>
                 </button>
@@ -85,7 +82,7 @@ export function DomticHero({
                   </div>
                 </div>
                 <div>
-                  <div className="text-xl sm:text-2xl font-extrabold text-[#008BBB]">
+                  <div className="text-xl sm:text-2xl font-extrabold text-primary">
                     100%
                   </div>
                   <div className="text-xs font-semibold text-slate-500">
@@ -105,32 +102,7 @@ export function DomticHero({
 
             {/* Colonne Droite : Visuel Équipements Sécurité & Domotique */}
             <div className="lg:col-span-6">
-              <div className="relative rounded overflow-hidden border border-slate-200 shadow-xl bg-slate-100">
-                <img
-                  src="https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=1200&q=80"
-                  alt="Système de sécurité, caméras de surveillance et domotique Domtic"
-                  className="w-full h-[360px] sm:h-[430px] object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-sm rounded p-4 border border-slate-200 shadow-md flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded bg-[#008BBB] text-white flex items-center justify-center shrink-0">
-                      <ShieldCheck className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-extrabold text-slate-900">
-                        Installation & Maintenance Clé en Main
-                      </div>
-                      <div className="text-xs font-medium text-slate-500">
-                        Alarmes, Caméras IP, Incendie & Maison Connectée
-                      </div>
-                    </div>
-                  </div>
-                  <span className="hidden sm:inline-block px-2.5 py-1 rounded bg-[#008BBB]/10 text-[#008BBB] text-xs font-bold shrink-0">
-                    Garantie Pro
-                  </span>
-                </div>
-              </div>
+              <HeroImages />
             </div>
           </div>
         </div>

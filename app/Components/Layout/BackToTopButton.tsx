@@ -27,7 +27,7 @@ export default function BackToTopButton() {
     visible && (
       <button
         onClick={scrollToTop}
-        className="fixed cursor-pointer bottom-6 right-6 lg:bottom-9 lg:right-9 z-50 p-3.5 rounded bg-primary text-white shadow-xs hover:bg-primary/90 transition duration-200"
+        className="fixed cursor-pointer bottom-6 right-6 lg:bottom-9 lg:right-9 z-50 p-2.5 sm:p-3 rounded bg-primary text-white shadow-xs hover:bg-primary/90 transition duration-200"
       >
         <ChevronUp size={26} />
       </button>
