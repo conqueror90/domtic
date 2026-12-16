@@ -48,6 +48,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 // ============================================================================
 // INTERFACES TYPESCRIPT
@@ -603,6 +604,16 @@ export function Navbar({
   const headerRef = useRef<HTMLElement>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const pathname = usePathname();
+
+  const isActive = (href?: string) => {
+    if (!href) return false;
+
+    if (href === "/") return pathname === "/";
+
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
   const activeNavItem =
     navItems.find((item) => item.id === activeNavId) || null;
   const activeTab =
@@ -906,6 +917,7 @@ export function Navbar({
                     width={474}
                     height={237}
                     className="h-16 w-auto"
+                    preload
                   />
                 </Link>
               </div>
