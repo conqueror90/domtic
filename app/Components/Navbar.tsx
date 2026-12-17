@@ -51,6 +51,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "cn";
+import Container from "./Container";
 
 // ============================================================================
 // INTERFACES TYPESCRIPT
@@ -677,7 +678,7 @@ export function Navbar({
   }, []);
 
   return (
-    <div className="bg-slate-50 text-forbg-foreground flex flex-col">
+    <div className="bg-white text-forbg-foreground flex flex-col">
       {/* =================================================================== */}
       {/* STICKY TOP NAVIGATION BAR (Light Mode Only, #008BBB Accent)         */}
       {/* =================================================================== */}
@@ -685,7 +686,7 @@ export function Navbar({
         ref={headerRef}
         className="fixed top-0 left-0 z-50 w-full bg-white/95 backdrop-blur-md shadow border-b border-slate-200"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Container>
           <div className="flex items-center justify-between h-16">
             {/* Brand + Desktop Primary Nav */}
             <div className="flex items-center gap-8">
@@ -782,7 +783,7 @@ export function Navbar({
               </button>
             </div>
           </div>
-        </div>
+        </Container>
 
         {/* ================================================================= */}
         {/* PANNEAU MÉGA MENU À ONGLETS (BUREAU)                              */}
@@ -852,6 +853,21 @@ export function Navbar({
                       );
                     })}
                   </div>
+
+                  {/* 👇 ADDED HERE: Bouton "Voir tous les produits" */}
+                  <div className="pt-4 mt-4 border-t border-slate-200">
+                    <Link
+                      href="/produits"
+                      className="w-full py-2.5 px-4 rounded bg-[#008BBB] hover:bg-[#00739B] text-white text-xs font-bold inline-flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
+                      onClick={() => {
+                        setActiveNavId(null);
+                        setActiveTabId(null);
+                      }}
+                    >
+                      <span>Voir tous les produits</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </Link>
+                  </div>
                 </div>
 
                 {/* 2. CENTER 3-COLUMN ITEMS GRID (9 Columns, No Right Spotlight) */}
@@ -905,19 +921,6 @@ export function Navbar({
                     </div>
                   ))}
                 </div>
-              </div>
-              <div className="sm:flex hidden text-xs border-b border-t border-slate-200 px-4 py-2.5 items-center justify-between">
-                <Link
-                  prefetch={false}
-                  href="/produits"
-                  onClick={() => {
-                    setActiveNavId(null);
-                    setActiveTabId(null);
-                  }}
-                  className="ml-auto font-bold text-foreground hover:text-primary transition-colors"
-                >
-                  Voir tout le catalogue →
-                </Link>
               </div>
             </div>
           </div>

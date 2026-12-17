@@ -14,6 +14,7 @@ import {
   Home,
   Wrench,
 } from "lucide-react";
+import Container from "../Container";
 
 // ============================================================================
 // DONNÉES & OPTIONS DU FORMULAIRE CONTACT DOMTIC
@@ -82,7 +83,7 @@ export function ContactPage() {
   };
 
   return (
-    <div>
+    <>
       {/* =================================================================== */}
       {/* EN-TÊTE DE PAGE (STYLE HERO SPLIT + IMAGE)                          */}
       {/* =================================================================== */}
@@ -90,7 +91,7 @@ export function ContactPage() {
       {/* =================================================================== */}
       {/* CONTENU PRINCIPAL : COORDONNÉES À GAUCHE + FORMULAIRE À DROITE      */}
       {/* =================================================================== */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <Container className="py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* COLONNE GAUCHE : INFORMATIONS DE CONTACT & AGENCE (5 Colonnes) */}
           <div className="lg:col-span-5 space-y-6">
@@ -381,8 +382,8 @@ export function ContactPage() {
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </Container>
+    </>
   );
 }
 

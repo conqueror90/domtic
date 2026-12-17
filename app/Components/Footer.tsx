@@ -1,6 +1,7 @@
 import { Phone, Mail, Clock, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import Container from "./Container";
 
 const FOOTER_CATEGORIES = [
   { label: "Alarmes & Anti-Intrusion", href: "#alarmes" },
@@ -33,8 +34,8 @@ export function Footer({
       {/* =================================================================== */}
       <footer className="bg-white border-t border-slate-200">
         {/* Bandeau d'appel à l'action #008BBB */}
-        <div className="bg-[#008BBB] text-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div className="bg-primary text-white">
+          <Container className="py-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div className="space-y-1.5 max-w-2xl">
               <span className="inline-block px-2.5 py-0.5 rounded bg-white/20 text-[11px] font-bold uppercase tracking-wider">
                 Étude technique & Chiffrage rapide
@@ -50,7 +51,7 @@ export function Footer({
             <div className="flex flex-wrap gap-3 shrink-0">
               <button
                 type="button"
-                className="px-6 py-3.5 rounded bg-white text-[#008BBB] hover:bg-slate-100 text-sm font-extrabold inline-flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
+                className="px-6 py-3.5 rounded bg-white text-primary hover:bg-slate-100 text-sm font-extrabold inline-flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
               >
                 <span>Faire un Devis Gratuit</span>
                 <ArrowRight className="w-4 h-4" />
@@ -63,11 +64,11 @@ export function Footer({
                 <span>Nous Appeler</span>
               </button>
             </div>
-          </div>
+          </Container>
         </div>
 
         {/* Colonnes de liens */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <Container className="py-12">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="space-y-3">
               <Link href={"/"}>
@@ -94,7 +95,7 @@ export function Footer({
                   <li key={item.label}>
                     <a
                       href={item.href}
-                      className="text-xs font-bold text-slate-600 hover:text-[#008BBB]"
+                      className="text-xs font-bold text-slate-600 hover:text-primary"
                     >
                       {item.label}
                     </a>
@@ -112,7 +113,7 @@ export function Footer({
                   <li key={item.label}>
                     <a
                       href={item.href}
-                      className="text-xs font-bold text-slate-600 hover:text-[#008BBB]"
+                      className="text-xs font-bold text-slate-600 hover:text-primary"
                     >
                       {item.label}
                     </a>
@@ -126,20 +127,20 @@ export function Footer({
                 Horaires & Contact
               </h4>
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-[#008BBB]" />
+                <Clock className="w-4 h-4 text-primary" />
                 <span>Sam – Jeu : 08h30 – 18h00</span>
               </div>
               <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-[#008BBB]" />
+                <Phone className="w-4 h-4 text-primary" />
                 <span>+213 (0) 41 00 00 00</span>
               </div>
               <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-[#008BBB]" />
+                <Mail className="w-4 h-4 text-primary" />
                 <span>contact@domtic.dz</span>
               </div>
             </div>
           </div>
-        </div>
+        </Container>
 
         <div className="border-t border-slate-200 bg-slate-50 py-4 text-center text-xs font-semibold text-slate-500">
           © {CURRENT_YEAR} Domtic — Sécurité Électronique, Domotique &

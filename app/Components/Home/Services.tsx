@@ -9,6 +9,7 @@ import {
   ArrowRight,
   type LucideIcon,
 } from "lucide-react";
+import Container from "../Container";
 
 // ============================================================================
 // DONNÉES SIMPLIFIÉES DES SERVICES DOMTIC
@@ -79,7 +80,7 @@ export function ServicesSection({
       id="services"
       className="py-14 lg:py-20 bg-slate-50 border-b border-slate-200 text-slate-900"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <Container>
         {/* En-tête concis */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
@@ -129,17 +130,7 @@ export function ServicesSection({
             );
           })}
         </div>
-      </div>
-
-      {/* Toast discret */}
-      {toast && (
-        <div
-          role="status"
-          className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded shadow-lg text-xs font-bold"
-        >
-          {toast}
-        </div>
-      )}
+      </Container>
     </section>
   );
 }

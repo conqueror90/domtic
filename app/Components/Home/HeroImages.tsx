@@ -51,7 +51,7 @@ export default function HeroImages() {
           src={item.src}
           alt={item.title}
           fill
-          priority={index === 0}
+          preload={true}
           sizes="(max-width: 1024px) 100vw, 50vw"
           className={`
             object-cover transition-opacity duration-1000 ease-in-out

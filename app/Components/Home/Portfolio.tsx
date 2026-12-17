@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   type LucideIcon,
 } from "lucide-react";
+import Container from "../Container";
 
 // ============================================================================
 // INTERFACES & DONNÉES DES RÉALISATIONS DOMTIC
@@ -188,7 +189,7 @@ export function PortfolioSection({
       id="realisations"
       className="py-16 lg:py-24 bg-white border-b border-slate-200 text-slate-900"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <Container>
         {/* En-tête de section */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl space-y-2">
@@ -291,7 +292,7 @@ export function PortfolioSection({
             </article>
           ))}
         </div>
-      </div>
+      </Container>
 
       {/* Modale de détail d'une réalisation */}
       {activeProject && (
@@ -383,16 +384,6 @@ export function PortfolioSection({
               </div>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Toast discret */}
-      {toast && (
-        <div
-          role="status"
-          className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded shadow-lg text-xs font-bold"
-        >
-          {toast}
         </div>
       )}
     </section>
