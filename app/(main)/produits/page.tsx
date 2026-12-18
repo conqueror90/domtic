@@ -1,14 +1,41 @@
+import { cacheTag } from "next/cache";
+import { prisma } from "@/lib/prisma";
+import DomticProductsCatalogClient, {
+  DomticProductsListingPage,
+} from "@/app/ai/DomticProductsCatalogClient";
 import { Metadata } from "next";
-import Breadcrumbs from "../../Components/Layout/BreadCrumbs";
-import PageHeading from "../../Components/Layout/PageHeading";
-import ProductsGrid from "../../Components/ProductsPage/ProductsGrid";
-import Container from "../../Components/Container";
+import Container from "@/app/Components/Container";
+import Breadcrumbs from "@/app/Components/Layout/BreadCrumbs";
+import PageHeading from "@/app/Components/Layout/PageHeading";
 
 export const metadata: Metadata = {
   title: "Catalogue Produits",
 };
 
-export default function ProductsListingPage() {
+async function getCatalogData() {
+  "use cache";
+  cacheTag("catalog");
+
+  const [categories, products] = await Promise.all([
+    prisma.category.findMany({
+      where: { active: true },
+      orderBy: { name: "asc" },
+      include: {
+        _count: { select: { products: true } },
+      },
+    }),
+    prisma.product.findMany({
+      include: { category: true },
+      orderBy: { createdAt: "desc" },
+    }),
+  ]);
+
+  return { categories, products };
+}
+
+export default async function ProductsListingPage() {
+  const { categories, products } = await getCatalogData();
+
   return (
     <>
       <div className="min-h-screen bg-slate-50 text-foreground">
@@ -27,7 +54,10 @@ export default function ProductsListingPage() {
             />
           </Container>
         </div>
-        <ProductsGrid />
+        <DomticProductsListingPage
+          initialCategories={categories}
+          initialProducts={products}
+        />
       </div>
     </>
   );
