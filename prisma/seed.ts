@@ -1,12 +1,49 @@
 import "dotenv/config";
 import { PrismaClient } from "../app/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { auth } from "../lib/auth";
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL!,
 });
 
 const prisma = new PrismaClient({ adapter });
+
+async function seedAdmin() {
+  const email = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
+  const name = process.env.ADMIN_NAME ?? "Domtic Admin";
+
+  if (!email || !password) {
+    throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD are required.");
+  }
+
+  // Check whether the admin already exists
+  let user = await prisma.user.findUnique({
+    where: { email },
+  });
+
+  if (!user) {
+    // Create user through Better Auth
+    await auth.api.signUpEmail({
+      body: {
+        name,
+        email,
+        password,
+      },
+    });
+
+    user = await prisma.user.findUnique({
+      where: { email },
+    });
+  }
+
+  if (!user) {
+    throw new Error("Failed to create admin user.");
+  }
+
+  console.log(`Admin account ready: ${email}`);
+}
 
 async function main() {
   console.log("Seeding Domtic database...");
@@ -160,6 +197,8 @@ async function main() {
   }
 
   console.log("Categories and products seeded successfully!");
+
+  await seedAdmin();
 }
 
 main()

@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
-import "./globals.css";
-import Navbar from "./Components/Navbar";
-import Footer from "./Components/Footer";
-import BackToTopButton from "./Components/Layout/BackToTopButton";
+import "@/app/globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta-sans",
@@ -12,23 +9,20 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "Domtic",
+    default: "Admin | Domtic",
     template: "%s | Domtic",
   },
   description: "Impressions de tous types de cartes de visite etc.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function AdminLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
       className={`${plusJakartaSans.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-slate-50 flex flex-col">
-        <Navbar />
-        <main className="pt-16">{children}</main>
-        <Footer />
-        <BackToTopButton />
+        <main>{children}</main>
       </body>
     </html>
   );
