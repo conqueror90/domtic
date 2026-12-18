@@ -1,20 +1,25 @@
+import { Suspense } from "react";
 import { cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import DomticProductsCatalogClient, {
+import {
   DomticProductsListingPage,
-} from "@/app/ai/DomticProductsCatalogClient";
-import { Metadata } from "next";
+  type DomticProduct,
+} from "@/app/ai/DomticProductsListingPage";
 import Container from "@/app/Components/Container";
 import Breadcrumbs from "@/app/Components/Layout/BreadCrumbs";
 import PageHeading from "@/app/Components/Layout/PageHeading";
+import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Catalogue Produits",
 };
 
+// ============================================================================
+// FETCH DATA AVEC CACHE (Next.js 16 - compatible cacheComponents / PPR)
+// ============================================================================
 async function getCatalogData() {
-  "use cache";
-  cacheTag("catalog");
+  /*"use cache";
+  cacheTag("catalog");*/
 
   const [categories, products] = await Promise.all([
     prisma.category.findMany({
@@ -30,12 +35,45 @@ async function getCatalogData() {
     }),
   ]);
 
-  return { categories, products };
+  // Normalisation de `images` (Prisma Json) et `specs` pour le composant client
+  const normalizedProducts: DomticProduct[] = products.map((product) => ({
+    ...product,
+    images: Array.isArray(product.images) ? (product.images as string[]) : [],
+    specs: Array.isArray(product.specs) ? (product.specs as string[]) : [],
+  }));
+
+  return { categories, products: normalizedProducts };
 }
 
-export default async function ProductsListingPage() {
+// ============================================================================
+// LOADER ASYNCHRONE ENVELOPPÉ DANS <Suspense>
+// ============================================================================
+async function ProductsCatalogLoader() {
   const { categories, products } = await getCatalogData();
 
+  return (
+    <DomticProductsListingPage
+      initialCategories={categories}
+      initialProducts={products}
+    />
+  );
+}
+
+// ============================================================================
+// FALLBACK PENDANT LE CHARGEMENT SERVEUR
+// ============================================================================
+function CatalogPageFallback() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm font-bold text-slate-500">
+      Chargement du catalogue Domtic...
+    </div>
+  );
+}
+
+// ============================================================================
+// PAGE PRINCIPALE : /produits
+// ============================================================================
+export default function ProductsPage() {
   return (
     <>
       <div className="min-h-screen bg-slate-50 text-foreground">
@@ -54,10 +92,9 @@ export default async function ProductsListingPage() {
             />
           </Container>
         </div>
-        <DomticProductsListingPage
-          initialCategories={categories}
-          initialProducts={products}
-        />
+        <Suspense fallback={<CatalogPageFallback />}>
+          <ProductsCatalogLoader />
+        </Suspense>
       </div>
     </>
   );

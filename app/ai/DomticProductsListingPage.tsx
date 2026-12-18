@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import {
   Search,
   SlidersHorizontal,
@@ -83,7 +84,7 @@ function getProductCategoryLabel(product: DomticProduct): string {
   return "";
 }
 
-const CATEGORIES: {
+/*const CATEGORIES: {
   id: ProductCategoryId;
   label: string;
   icon: LucideIcon;
@@ -94,7 +95,7 @@ const CATEGORIES: {
   { id: "smarthome", label: "Sécurité à domicile", icon: Home },
   { id: "it", label: "Informatique & Réseaux", icon: Computer },
 ];
-
+*/
 const BRANDS = [
   "Ajax Systems",
   "Hikvision",
@@ -232,8 +233,8 @@ const BRANDS = [
     image:
       "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80",
   },
-];
-*/
+];*/
+
 const PRICE_RANGES = [
   { id: "all", label: "Tous les prix", min: 0, max: Infinity },
   { id: "under-25k", label: "Moins de 25 000 DA", min: 0, max: 25000 },
@@ -241,8 +242,8 @@ const PRICE_RANGES = [
   { id: "over-60k", label: "Plus de 60 000 DA", min: 60000, max: Infinity },
 ];
 
-const ITEMS_PER_PAGE = 1;
-const SKELETON_DURATION_MS = 300;
+const ITEMS_PER_PAGE = 6;
+const SKELETON_DURATION_MS = 400;
 
 // ============================================================================
 // COMPOSANT SKELETON POUR UNE CARTE PRODUIT
@@ -281,7 +282,7 @@ function ProductCardSkeleton() {
 }
 
 // ============================================================================
-// COMPOSANT PRINCIPAL : PAGE CATALOGUE PRODUITS AVEC FILTRES, SKELETON & PAGINATION
+// COMPOSANT PRINCIPAL : PAGE CATALOGUE PRODUITS (URL = SINGLE SOURCE OF TRUTH)
 // ============================================================================
 
 export function DomticProductsListingPage({
@@ -318,15 +319,77 @@ export function DomticProductsListingPage({
     return unique.length > 0 ? unique : BRANDS;
   }, [productsSource]);
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
-  const [selectedPriceRange, setSelectedPriceRange] = useState<string>("all");
-  const [onlyInStock, setOnlyInStock] = useState<boolean>(false);
-  const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc">(
-    "featured",
+  // ========================================================================
+  // URL AS THE SINGLE SOURCE OF TRUTH (next/navigation)
+  // ========================================================================
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const searchQuery = searchParams.get("q") ?? "";
+  const selectedCategories = useMemo(
+    () => (searchParams.get("category") ?? "").split(",").filter(Boolean),
+    [searchParams],
   );
-  const [currentPage, setCurrentPage] = useState<number>(1);
+  const selectedBrands = useMemo(
+    () => (searchParams.get("brand") ?? "").split(",").filter(Boolean),
+    [searchParams],
+  );
+  const selectedPriceRange = searchParams.get("price") ?? "all";
+  const onlyInStock = searchParams.get("stock") === "1";
+  const sortBy = (searchParams.get("sort") ?? "featured") as
+    | "featured"
+    | "price-asc"
+    | "price-desc";
+  const parsedPage = Number(searchParams.get("page") ?? "1");
+  const currentPage =
+    Number.isFinite(parsedPage) && parsedPage >= 1 ? Math.floor(parsedPage) : 1;
+
+  // Input local synchronisé avec ?q= pour une saisie fluide
+  const [searchInput, setSearchInput] = useState(searchQuery);
+  useEffect(() => {
+    setSearchInput(searchQuery);
+  }, [searchQuery]);
+
+  const updateUrlParams = useCallback(
+    (updates: Record<string, string | null>, resetPage = true) => {
+      const params = new URLSearchParams(searchParams.toString());
+
+      Object.entries(updates).forEach(([key, value]) => {
+        if (
+          !value ||
+          value === "all" ||
+          value === "featured" ||
+          value === "0"
+        ) {
+          params.delete(key);
+        } else {
+          params.set(key, value);
+        }
+      });
+
+      if (resetPage) {
+        params.delete("page");
+      } else if (params.get("page") === "1") {
+        params.delete("page");
+      }
+
+      const qs = params.toString();
+      const nextUrl = qs ? `${pathname}?${qs}` : pathname;
+      router.push(nextUrl, { scroll: false });
+    },
+    [searchParams, pathname, router],
+  );
+
+  // Debounce de la recherche vers l'URL
+  useEffect(() => {
+    if (searchInput === searchQuery) return;
+    const timer = setTimeout(() => {
+      updateUrlParams({ q: searchInput.trim() || null }, true);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput, searchQuery, updateUrlParams]);
+
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [quoteList, setQuoteList] = useState<string[]>([]);
@@ -339,7 +402,8 @@ export function DomticProductsListingPage({
     setTimeout(() => setToast(null), 2600);
   };
 
-  // Déclenche un skeleton loader de 400ms à l'initialisation et à chaque changement de filtre / tri / page
+  // Déclenche un skeleton loader de 400ms à l'initialisation et à chaque changement d'URL
+  const paramsKey = searchParams.toString();
   useEffect(() => {
     setIsLoading(true);
     const timer = setTimeout(() => {
@@ -347,65 +411,31 @@ export function DomticProductsListingPage({
     }, SKELETON_DURATION_MS);
 
     return () => clearTimeout(timer);
-  }, [
-    searchQuery,
-    selectedCategories,
-    selectedBrands,
-    selectedPriceRange,
-    onlyInStock,
-    sortBy,
-    currentPage,
-  ]);
+  }, [paramsKey]);
 
-  // Bascule catégorie
+  // Bascule catégorie (via URL)
   const toggleCategory = (catId: string) => {
-    setCurrentPage(1);
-    setSelectedCategories((prev) =>
-      prev.includes(catId) ? prev.filter((c) => c !== catId) : [...prev, catId],
+    const next = selectedCategories.includes(catId)
+      ? selectedCategories.filter((c) => c !== catId)
+      : [...selectedCategories, catId];
+    updateUrlParams(
+      { category: next.length > 0 ? next.join(",") : null },
+      true,
     );
   };
 
-  // Bascule marque
+  // Bascule marque (via URL)
   const toggleBrand = (brand: string) => {
-    setCurrentPage(1);
-    setSelectedBrands((prev) =>
-      prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand],
-    );
+    const next = selectedBrands.includes(brand)
+      ? selectedBrands.filter((b) => b !== brand)
+      : [...selectedBrands, brand];
+    updateUrlParams({ brand: next.length > 0 ? next.join(",") : null }, true);
   };
 
-  // Réinitialiser tous les filtres
+  // Réinitialiser tous les filtres (vide la query string)
   const resetFilters = () => {
-    setSearchQuery("");
-    setSelectedCategories([]);
-    setSelectedBrands([]);
-    setSelectedPriceRange("all");
-    setOnlyInStock(false);
-    setSortBy("featured");
-    setCurrentPage(1);
-  };
-
-  // Changer de page
-  const handlePageChange = (page: number) => {
-    if (page < 1 || page > totalPages || page === currentPage) return;
-    setCurrentPage(page);
-    const catalogTop = document.getElementById("catalog-grid-top");
-    if (catalogTop) {
-      catalogTop.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
-  // Ajouter / retirer un produit de la sélection devis
-  const toggleQuoteItem = (product: DomticProduct) => {
-    setQuoteList((prev) => {
-      const exists = prev.includes(product.id);
-      if (exists) {
-        notify(`Retiré du devis : ${product.name}`);
-        return prev.filter((id) => id !== product.id);
-      } else {
-        notify(`Ajouté au devis : ${product.name}`);
-        return [...prev, product.id];
-      }
-    });
+    setSearchInput("");
+    router.push(pathname, { scroll: false });
   };
 
   // Filtrage + Tri mémorisé
@@ -475,6 +505,30 @@ export function DomticProductsListingPage({
     (safePage - 1) * ITEMS_PER_PAGE,
     safePage * ITEMS_PER_PAGE,
   );
+
+  // Changer de page (via URL)
+  const handlePageChange = (page: number) => {
+    if (page < 1 || page > totalPages || page === safePage) return;
+    updateUrlParams({ page: page === 1 ? null : String(page) }, false);
+    const catalogTop = document.getElementById("catalog-grid-top");
+    if (catalogTop) {
+      catalogTop.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  // Ajouter / retirer un produit de la sélection devis
+  const toggleQuoteItem = (product: DomticProduct) => {
+    setQuoteList((prev) => {
+      const exists = prev.includes(product.id);
+      if (exists) {
+        notify(`Retiré du devis : ${product.name}`);
+        return prev.filter((id) => id !== product.id);
+      } else {
+        notify(`Ajouté au devis : ${product.name}`);
+        return [...prev, product.id];
+      }
+    });
+  };
 
   const activeFiltersCount =
     selectedCategories.length +
@@ -574,7 +628,7 @@ export function DomticProductsListingPage({
                   className={`w-4 h-4 rounded flex items-center justify-center border transition-colors ${
                     checked
                       ? "bg-[#008BBB] border-[#008BBB] text-white"
-                      : "border-slate-300 bg-white group-hover:border-[#008BBB]"
+                      : "border-slate-300 bg-white"
                   }`}
                 >
                   {checked && <Check className="w-3 h-3" />}
@@ -611,10 +665,12 @@ export function DomticProductsListingPage({
                   type="radio"
                   name="price-range"
                   checked={active}
-                  onChange={() => {
-                    setCurrentPage(1);
-                    setSelectedPriceRange(range.id);
-                  }}
+                  onChange={() =>
+                    updateUrlParams(
+                      { price: range.id === "all" ? null : range.id },
+                      true,
+                    )
+                  }
                   className="sr-only"
                 />
                 <span
@@ -649,10 +705,9 @@ export function DomticProductsListingPage({
             type="button"
             role="switch"
             aria-checked={onlyInStock}
-            onClick={() => {
-              setCurrentPage(1);
-              setOnlyInStock(!onlyInStock);
-            }}
+            onClick={() =>
+              updateUrlParams({ stock: onlyInStock ? null : "1" }, true)
+            }
             className={`w-10 h-5 rounded-full transition-colors p-0.5 cursor-pointer ${
               onlyInStock ? "bg-[#008BBB]" : "bg-slate-300"
             }`}
@@ -670,8 +725,6 @@ export function DomticProductsListingPage({
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* En-tête de la page Catalogue (Style Hero Split + Image & Grille subtile) */}
-
       {/* Corps principal : Sidebar Filtres à Gauche + Grille Produits à Droite */}
       <div
         id="catalog-grid-top"
@@ -694,11 +747,8 @@ export function DomticProductsListingPage({
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setCurrentPage(1);
-                    setSearchQuery(e.target.value);
-                  }}
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Rechercher un produit, une marque ou une référence..."
                   className="w-full pl-10 pr-4 py-2 rounded border border-slate-300 text-sm focus:outline-none focus:border-[#008BBB]"
                 />
@@ -720,12 +770,15 @@ export function DomticProductsListingPage({
                 <select
                   aria-label="Trier les produits"
                   value={sortBy}
-                  onChange={(e) => {
-                    setCurrentPage(1);
-                    setSortBy(
-                      e.target.value as "featured" | "price-asc" | "price-desc",
-                    );
-                  }}
+                  onChange={(e) =>
+                    updateUrlParams(
+                      {
+                        sort:
+                          e.target.value === "featured" ? null : e.target.value,
+                      },
+                      true,
+                    )
+                  }
                   className="px-3 py-2 rounded border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-700 focus:outline-none focus:border-[#008BBB]"
                 >
                   <option value="featured">Trier : Pertinence</option>
@@ -789,14 +842,14 @@ export function DomticProductsListingPage({
                     return (
                       <article
                         key={product.id}
-                        className="bg-white rounded border border-slate-200 hover:border-[#008BBB] overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+                        className="bg-white rounded border border-slate-200 overflow-hidden shadow-sm transition-all flex flex-col justify-between group"
                       >
                         <div>
                           <div className="relative h-48 bg-slate-100 overflow-hidden">
                             <img
                               src={getProductImage(product)}
                               alt={product.name}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              className="w-full h-full object-cover transition-transform duration-300"
                             />
                             {product.badge && (
                               <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-[#008BBB] text-white text-[10px] font-extrabold uppercase tracking-wider">
