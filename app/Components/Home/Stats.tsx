@@ -1,9 +1,10 @@
 import Image from "next/image";
+import Container from "../Container";
 
 export function StatsSection() {
   return (
-    <section className="bg-white border-b border-b-slate-200">
-      <div className="max-w-6xl px-4 xl:px-0 py-10 mx-auto">
+    <section className="bg-slate-50 border-b border-b-slate-200">
+      <Container className="py-10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl space-y-2">
             <span className="inline-block px-3 py-1 rounded bg-[#008BBB]/10 text-[#008BBB] text-[11px] font-bold uppercase tracking-wider">
@@ -114,7 +115,7 @@ export function StatsSection() {
             </div>
           </div>
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

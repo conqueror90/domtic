@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo } from "react";
 import {
-  ChevronRight,
   ShieldCheck,
   CheckCircle2,
   Truck,
@@ -20,48 +19,64 @@ import Image from "next/image";
 import Container from "../Container";
 
 // ============================================================================
-// DONNÉES DU PRODUIT & OPTIONS DE DEVIS
+// INTERFACES TYPESCRIPT (ALIGNÉES AVEC PRISMA)
 // ============================================================================
 
-const PRODUCT_DATA = {
+export interface ProductDetailData {
+  id: string;
+  sku: string;
+  brand: string;
+  name: string;
+  priceDzd: number;
+  stock?: number;
+  inStock: boolean;
+  badge?: string | null;
+  specs: string[];
+  images: string[];
+  category?: {
+    id: string;
+    name: string;
+    slug: string;
+  } | null;
+}
+
+export interface ProductDetailPageProps {
+  product?: ProductDetailData;
+}
+
+// ============================================================================
+// DONNÉES DE DÉMONSTRATION PAR DÉFAUT (FALLBACK PREVIEW)
+// ============================================================================
+
+const DEFAULT_PRODUCT: ProductDetailData = {
   id: "ajax-hub2-kit",
   sku: "DOM-ALM-001",
   brand: "Ajax Systems",
-  category: "Alarmes - Intrusions",
   name: "Kit Alarme Sans Fil Ajax Hub 2 Plus (4G / Wi-Fi)",
   badge: "Populaire",
-  basePriceDzd: 68500,
+  priceDzd: 68500,
+  stock: 14,
   inStock: true,
-  shortDesc:
-    "Système d'alarme sans fil intelligent de nouvelle génération avec double carte SIM 4G, Wi-Fi, Ethernet et levée de doute visuelle instantanée sur smartphone.",
+  specs: [
+    "Centrale + Détecteur photo + Contact + Télécommande",
+    "Portée radio Jeweller jusqu'à 2 000 m en champ libre",
+    "Alertes instantanées et photos en 9 secondes sur mobile",
+    "Batterie de secours intégrée (autonomie jusqu'à 15h)",
+  ],
   images: [
     "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=1000&q=80",
     "https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=1000&q=80",
     "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1000&q=80",
   ],
-  highlights: [
-    "Portée radio Jeweller jusqu'à 2 000 m en champ libre",
-    "Alertes instantanées et photos en 9 secondes sur mobile",
-    "Batterie de secours intégrée (autonomie jusqu'à 15h)",
-    "Compatible jusqu'à 200 détecteurs et 100 caméras IP",
-  ],
-  specs: [
-    { label: "Référence", value: "DOM-ALM-001" },
-    { label: "Connectivité", value: "Ethernet, Wi-Fi, 2x SIM 4G/LTE" },
-    { label: "Nombre max d'appareils", value: "200 détecteurs / sirènes" },
-    { label: "Utilisateurs max", value: "200 utilisateurs" },
-    { label: "Autonomie batterie secours", value: "Jusqu'à 15 heures" },
-    { label: "Certification sécurité", value: "Grade 2 (EN 50131)" },
-    { label: "Garantie constructeur", value: "2 ans Domtic & Ajax" },
-  ],
-  boxContents: [
-    "1x Centrale Ajax Hub 2 Plus",
-    "1x Détecteur de mouvement avec caméra (MotionCam)",
-    "1x Contact d'ouverture magnétique (DoorProtect)",
-    "1x Télécommande 4 boutons (SpaceControl)",
-    "Câbles d'alimentation, Ethernet & kit de fixation",
-  ],
+  category: {
+    id: "alarms",
+    name: "Alarmes - Intrusions",
+    slug: "alarmes-intrusions",
+  },
 };
+
+const FALLBACK_IMAGE =
+  "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=1000&q=80";
 
 const COLOR_OPTIONS = [
   { id: "white", label: "Blanc Mat", hex: "#F8FAFC", border: "#CBD5E1" },
@@ -72,19 +87,19 @@ const PACK_OPTIONS = [
   {
     id: "standard",
     label: "Pack Standard (Appartement)",
-    desc: "Centrale + 1 Détecteur + 1 Contact + 1 Télécommande",
+    desc: "Équipement principal + accessoires de base",
     priceAdd: 0,
   },
   {
     id: "plus",
     label: "Pack Confort (Villa / Commerce)",
-    desc: "Standard + 2 Détecteurs motion + Sirène intérieure",
+    desc: "Standard + modules complémentaires & signalisation",
     priceAdd: 29500,
   },
   {
     id: "pro",
     label: "Pack Pro Entreprise",
-    desc: "Confort + Sirène extérieure flash + Clavier tactile RFID",
+    desc: "Confort + extension multi-zones & accessoires pro",
     priceAdd: 58000,
   },
 ];
@@ -108,10 +123,12 @@ const INSTALLATION_OPTIONS = [
 ];
 
 // ============================================================================
-// COMPOSANT PRINCIPAL : FICHE PRODUIT DOMTIC
+// COMPOSANT PRINCIPAL : FICHE PRODUIT DOMTIC (CONNECTÉ À PRISMA)
 // ============================================================================
 
-export function ProductDetailPage() {
+export function ProductDetailPage({
+  product = DEFAULT_PRODUCT,
+}: ProductDetailPageProps) {
   const [activeImage, setActiveImage] = useState(0);
   const [selectedColor, setSelectedColor] = useState("white");
   const [selectedPack, setSelectedPack] = useState("standard");
@@ -119,6 +136,31 @@ export function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState<"specs" | "box" | "faq">("specs");
   const [toast, setToast] = useState<string | null>(null);
+
+  const images =
+    product.images && product.images.length > 0
+      ? product.images
+      : [FALLBACK_IMAGE];
+
+  const categoryLabel = product.category?.name || "Catalogue Domtic";
+
+  const technicalRows = useMemo(() => {
+    const baseRows = [
+      { label: "Référence (SKU)", value: product.sku },
+      { label: "Marque", value: product.brand },
+      { label: "Catégorie", value: categoryLabel },
+      {
+        label: "Disponibilité",
+        value: product.inStock
+          ? typeof product.stock === "number"
+            ? `En stock (${product.stock} unités)`
+            : "En stock"
+          : "Sur commande",
+      },
+      { label: "Garantie", value: "2 ans Domtic & constructeur" },
+    ];
+    return baseRows;
+  }, [product, categoryLabel]);
 
   const notify = (msg: string) => {
     setToast(msg);
@@ -133,9 +175,9 @@ export function ProductDetailPage() {
       INSTALLATION_OPTIONS.find((i) => i.id === selectedInstall) ||
       INSTALLATION_OPTIONS[0];
 
-    const unitPrice = PRODUCT_DATA.basePriceDzd + packObj.priceAdd;
+    const unitPrice = product.priceDzd + packObj.priceAdd;
     return unitPrice * quantity + installObj.priceAdd;
-  }, [selectedPack, selectedInstall, quantity]);
+  }, [product.priceDzd, selectedPack, selectedInstall, quantity]);
 
   const handleAddToQuote = () => {
     const packLabel =
@@ -143,14 +185,12 @@ export function ProductDetailPage() {
     const colorLabel =
       COLOR_OPTIONS.find((c) => c.id === selectedColor)?.label || "";
     notify(
-      `Ajouté au devis : ${quantity}x ${packLabel} (${colorLabel}) — ${estimatedTotal.toLocaleString("fr-DZ")} DA`,
+      `Ajouté au devis : ${quantity}x ${product.name} — ${packLabel} (${colorLabel}) — ${estimatedTotal.toLocaleString("fr-DZ")} DA`,
     );
   };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Fil d'Ariane supérieur */}
-
       {/* =================================================================== */}
       {/* BLOC PRINCIPAL : GALERIE (GAUCHE) + CONFIGURATEUR DEVIS (DROITE)    */}
       {/* =================================================================== */}
@@ -160,50 +200,52 @@ export function ProductDetailPage() {
           <div className="lg:col-span-6 space-y-4">
             <div className="relative bg-white rounded border border-slate-200 overflow-hidden shadow-sm">
               <img
-                src={PRODUCT_DATA.images[activeImage]}
-                alt={PRODUCT_DATA.name}
+                src={images[activeImage] || images[0]}
+                alt={product.name}
                 className="w-full h-[360px] sm:h-[440px] object-cover"
               />
-              {PRODUCT_DATA.badge && (
+              {product.badge && (
                 <span className="absolute top-4 left-4 px-3 py-1 rounded bg-[#008BBB] text-white text-xs font-extrabold uppercase tracking-wider shadow-sm">
-                  {PRODUCT_DATA.badge}
+                  {product.badge}
                 </span>
               )}
               <span
                 className={`absolute top-4 right-4 px-3 py-1 rounded text-xs font-bold shadow-sm ${
-                  PRODUCT_DATA.inStock
+                  product.inStock
                     ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                     : "bg-amber-50 text-amber-700 border border-amber-200"
                 }`}
               >
-                {PRODUCT_DATA.inStock ? "En stock" : "Sur commande"}
+                {product.inStock ? "En stock" : "Sur commande"}
               </span>
             </div>
 
             {/* Miniatures */}
-            <div className="grid grid-cols-3 gap-3">
-              {PRODUCT_DATA.images.map((img, idx) => (
-                <button
-                  key={img}
-                  type="button"
-                  onClick={() => setActiveImage(idx)}
-                  className={`rounded overflow-hidden border-2 transition-all cursor-pointer ${
-                    activeImage === idx
-                      ? "border-[#008BBB] shadow-sm"
-                      : "border-slate-200 opacity-75 hover:opacity-100"
-                  }`}
-                >
-                  <Image
-                    src={img}
-                    alt={`Vue ${idx + 1}`}
-                    className="w-full h-24 object-cover"
-                    width={1000}
-                    height={800}
-                    preload
-                  />
-                </button>
-              ))}
-            </div>
+            {images.length > 1 && (
+              <div className="grid grid-cols-3 gap-3">
+                {images.map((img, idx) => (
+                  <button
+                    key={`${img}-${idx}`}
+                    type="button"
+                    onClick={() => setActiveImage(idx)}
+                    className={`rounded overflow-hidden border-2 transition-all cursor-pointer ${
+                      activeImage === idx
+                        ? "border-[#008BBB] shadow-sm"
+                        : "border-slate-200 opacity-75 hover:opacity-100"
+                    }`}
+                  >
+                    <Image
+                      src={img}
+                      alt={`${product.name} - Vue ${idx + 1}`}
+                      className="w-full h-24 object-cover"
+                      width={1000}
+                      height={800}
+                      priority={idx === 0}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* Points de réassurance */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
@@ -234,33 +276,36 @@ export function ProductDetailPage() {
               {/* Marque & Réf */}
               <div className="flex items-center justify-between text-xs font-bold">
                 <span className="text-[#008BBB] uppercase tracking-wider">
-                  {PRODUCT_DATA.brand} • {PRODUCT_DATA.category}
+                  {product.brand} • {categoryLabel}
                 </span>
-                <span className="text-slate-400">Réf. {PRODUCT_DATA.sku}</span>
+                <span className="text-slate-400">Réf. {product.sku}</span>
               </div>
 
               {/* Titre & Description */}
               <div className="space-y-2">
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
-                  {PRODUCT_DATA.name}
+                  {product.name}
                 </h1>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  {PRODUCT_DATA.shortDesc}
+                  Équipement professionnel {product.brand} garanti et certifié
+                  pour vos installations de {categoryLabel.toLowerCase()}.
                 </p>
               </div>
 
-              {/* Points forts rapides */}
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {PRODUCT_DATA.highlights.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-2 text-xs font-bold text-slate-700"
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-[#008BBB] shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+              {/* Points forts rapides (depuis Prisma specs) */}
+              {product.specs.length > 0 && (
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {product.specs.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2 text-xs font-bold text-slate-700"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-[#008BBB] shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
 
               <hr className="border-slate-200" />
 
@@ -474,7 +519,7 @@ export function ProductDetailPage() {
           <div className="p-6 sm:p-8">
             {activeTab === "specs" && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {PRODUCT_DATA.specs.map((spec) => (
+                {technicalRows.map((spec) => (
                   <div
                     key={spec.label}
                     className="flex items-center justify-between p-3.5 rounded bg-slate-50 border border-slate-200 text-xs"
@@ -492,7 +537,17 @@ export function ProductDetailPage() {
 
             {activeTab === "box" && (
               <ul className="space-y-2.5 max-w-2xl">
-                {PRODUCT_DATA.boxContents.map((item) => (
+                {(product.specs.length > 0
+                  ? [
+                      `1x ${product.name} (${product.brand})`,
+                      ...product.specs,
+                      "Kit de fixation, documentation & garantie Domtic",
+                    ]
+                  : [
+                      `1x ${product.name} (${product.brand})`,
+                      "Accessoires d'origine et notice d'installation",
+                    ]
+                ).map((item) => (
                   <li
                     key={item}
                     className="flex items-center gap-3 p-3 rounded bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800"
@@ -508,22 +563,20 @@ export function ProductDetailPage() {
               <div className="space-y-4 max-w-3xl text-sm">
                 <div>
                   <h4 className="font-extrabold text-slate-900 mb-1">
-                    Y a-t-il un abonnement mensuel obligatoire ?
+                    La livraison et l’installation sont-elles disponibles ?
                   </h4>
                   <p className="text-slate-600 text-xs leading-relaxed">
-                    Non. L’application mobile Ajax et les notifications en temps
-                    réel sont totalement gratuites à vie.
+                    Oui, nous livrons dans les 58 wilayas et nos techniciens
+                    assurent la pose et le paramétrage sur site.
                   </p>
                 </div>
                 <div>
                   <h4 className="font-extrabold text-slate-900 mb-1">
-                    Que se passe-t-il en cas de coupure d’électricité ou de
-                    Wi-Fi ?
+                    Quelle est la garantie sur ce produit ?
                   </h4>
                   <p className="text-slate-600 text-xs leading-relaxed">
-                    La centrale bascule automatiquement sur sa batterie de
-                    secours (15h) et sur la double carte SIM 4G pour continuer à
-                    transmettre les alertes.
+                    Tous nos équipements {product.brand} bénéficient d’une
+                    garantie de 2 ans avec support technique et SAV Domtic.
                   </p>
                 </div>
               </div>

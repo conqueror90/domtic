@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { Suspense, useState, useEffect, useRef } from "react";
 import {
   Layers,
   ChevronDown,
@@ -592,7 +592,7 @@ const DEFAULT_NAV_ITEMS: NavItem[] = [
 // COMPOSANT PRINCIPAL : Navbar
 // ============================================================================
 
-export function Navbar({
+function NavbarContent({
   brandName = "Domtic",
   navItems = DEFAULT_NAV_ITEMS,
   onNavigate,
@@ -1075,6 +1075,14 @@ export function Navbar({
         </div>
       )}
     </div>
+  );
+}
+
+export function Navbar(props: NavbarProps) {
+  return (
+    <Suspense fallback={<div className="h-16" />}>
+      <NavbarContent {...props} />
+    </Suspense>
   );
 }
 

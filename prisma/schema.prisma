@@ -97,3 +97,26 @@ model Verification {
   @@index([identifier])
   @@map("verification")
 }
+
+model SiteSettings {
+  id                String   @id @default("default")
+  // Section Hero
+  heroBadge         String
+  heroTitle         String
+  heroSubtitle      String
+  heroImages        Json     @default("[]")
+  heroCtaPrimary    String
+  heroCtaSecondary  String
+  // Section Présentation / À propos
+  aboutTitle        String
+  aboutDescription  String
+  aboutImage        String
+  // Coordonnées Contact & Footer
+  contactPhone      String
+  contactEmail      String
+  contactAddress    String
+  contactHours      String
+  footerBannerTitle String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}

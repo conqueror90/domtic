@@ -21,6 +21,8 @@ import {
   CheckCircle2,
   type LucideIcon,
 } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
 
 // ============================================================================
 // INTERFACES & DONNÉES DU CATALOGUE DOMTIC
@@ -75,6 +77,17 @@ function getProductCategoryKey(product: DomticProduct): string {
   return "";
 }
 
+// Helper to normalize product category slug (used for URL filtering)
+function getProductCategorySlug(product: DomticProduct): string {
+  if (product.category && typeof product.category === "object") {
+    return product.category.slug;
+  }
+  if (typeof product.category === "string") {
+    return product.category;
+  }
+  return product.categoryId || "";
+}
+
 // Helper to normalize product category label
 function getProductCategoryLabel(product: DomticProduct): string {
   if (product.categoryLabel) return product.categoryLabel;
@@ -84,7 +97,7 @@ function getProductCategoryLabel(product: DomticProduct): string {
   return "";
 }
 
-/*const CATEGORIES: {
+const CATEGORIES: {
   id: ProductCategoryId;
   label: string;
   icon: LucideIcon;
@@ -95,7 +108,7 @@ function getProductCategoryLabel(product: DomticProduct): string {
   { id: "smarthome", label: "Sécurité à domicile", icon: Home },
   { id: "it", label: "Informatique & Réseaux", icon: Computer },
 ];
-*/
+
 const BRANDS = [
   "Ajax Systems",
   "Hikvision",
@@ -106,7 +119,7 @@ const BRANDS = [
   "Aqara",
 ];
 
-/*const PRODUCTS: DomticProduct[] = [
+const PRODUCTS: DomticProduct[] = [
   {
     id: "ajax-hub2-kit",
     sku: "DOM-ALM-001",
@@ -233,7 +246,7 @@ const BRANDS = [
     image:
       "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80",
   },
-];*/
+];
 
 const PRICE_RANGES = [
   { id: "all", label: "Tous les prix", min: 0, max: Infinity },
@@ -293,6 +306,7 @@ export function DomticProductsListingPage({
     if (initialCategories && initialCategories.length > 0) {
       return initialCategories.map((cat) => ({
         id: cat.id,
+        slug: cat.slug || cat.id,
         label: cat.name || cat.label || cat.slug || "Catégorie",
         icon: cat.icon || ShieldAlert,
         count: cat._count?.products,
@@ -300,6 +314,7 @@ export function DomticProductsListingPage({
     }
     return CATEGORIES.map((cat) => ({
       id: cat.id,
+      slug: cat.id,
       label: cat.label,
       icon: cat.icon,
       count: undefined as number | undefined,
@@ -413,11 +428,11 @@ export function DomticProductsListingPage({
     return () => clearTimeout(timer);
   }, [paramsKey]);
 
-  // Bascule catégorie (via URL)
-  const toggleCategory = (catId: string) => {
-    const next = selectedCategories.includes(catId)
-      ? selectedCategories.filter((c) => c !== catId)
-      : [...selectedCategories, catId];
+  // Bascule catégorie (via slug dans l'URL)
+  const toggleCategory = (catSlug: string) => {
+    const next = selectedCategories.includes(catSlug)
+      ? selectedCategories.filter((c) => c !== catSlug)
+      : [...selectedCategories, catSlug];
     updateUrlParams(
       { category: next.length > 0 ? next.join(",") : null },
       true,
@@ -455,7 +470,7 @@ export function DomticProductsListingPage({
 
       if (
         selectedCategories.length > 0 &&
-        !selectedCategories.includes(getProductCategoryKey(product))
+        !selectedCategories.includes(getProductCategorySlug(product))
       ) {
         return false;
       }
@@ -540,7 +555,7 @@ export function DomticProductsListingPage({
   const renderFiltersSidebar = () => (
     <div className="space-y-6">
       <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-        <span className="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
+        <span className="text-sm font-extrabold text-foreground uppercase tracking-wider">
           Filtres {activeFiltersCount > 0 && `(${activeFiltersCount})`}
         </span>
         {activeFiltersCount > 0 && (
@@ -563,11 +578,14 @@ export function DomticProductsListingPage({
         <div className="space-y-1.5">
           {categoriesSource.map((cat) => {
             const Icon = cat.icon;
-            const checked = selectedCategories.includes(cat.id);
+            const checked = selectedCategories.includes(cat.slug);
             const count =
               cat.count ??
-              productsSource.filter((p) => getProductCategoryKey(p) === cat.id)
-                .length;
+              productsSource.filter(
+                (p) =>
+                  getProductCategorySlug(p) === cat.slug ||
+                  getProductCategoryKey(p) === cat.id,
+              ).length;
             return (
               <label
                 key={cat.id}
@@ -581,7 +599,7 @@ export function DomticProductsListingPage({
                   <input
                     type="checkbox"
                     checked={checked}
-                    onChange={() => toggleCategory(cat.id)}
+                    onChange={() => toggleCategory(cat.slug)}
                     className="sr-only"
                   />
                   <span
@@ -628,7 +646,7 @@ export function DomticProductsListingPage({
                   className={`w-4 h-4 rounded flex items-center justify-center border transition-colors ${
                     checked
                       ? "bg-[#008BBB] border-[#008BBB] text-white"
-                      : "border-slate-300 bg-white"
+                      : "border-slate-300 bg-white group-hover:border-[#008BBB]"
                   }`}
                 >
                   {checked && <Check className="w-3 h-3" />}
@@ -724,7 +742,7 @@ export function DomticProductsListingPage({
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 text-foreground">
       {/* Corps principal : Sidebar Filtres à Gauche + Grille Produits à Droite */}
       <div
         id="catalog-grid-top"
@@ -819,7 +837,7 @@ export function DomticProductsListingPage({
               </div>
             ) : paginatedProducts.length === 0 ? (
               <div className="bg-white rounded border border-slate-200 p-12 text-center space-y-3">
-                <p className="text-base font-extrabold text-slate-900">
+                <p className="text-base font-extrabold text-foreground">
                   Aucun produit ne correspond à vos critères.
                 </p>
                 <p className="text-xs text-slate-500">
@@ -846,11 +864,23 @@ export function DomticProductsListingPage({
                       >
                         <div>
                           <div className="relative h-48 bg-slate-100 overflow-hidden">
-                            <img
+                            <Link
+                              prefetch={false}
+                              href={`/produits/${product.id}`}
+                            >
+                              <Image
+                                src={getProductImage(product)}
+                                alt={product.name}
+                                className="w-full h-full object-cover transition-transform duration-300"
+                                width={800}
+                                height={600}
+                              />
+                            </Link>
+                            {/*<img
                               src={getProductImage(product)}
                               alt={product.name}
                               className="w-full h-full object-cover transition-transform duration-300"
-                            />
+                            />*/}
                             {product.badge && (
                               <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-[#008BBB] text-white text-[10px] font-extrabold uppercase tracking-wider">
                                 {product.badge}
@@ -876,7 +906,7 @@ export function DomticProductsListingPage({
                               </span>
                             </div>
 
-                            <h2 className="text-sm font-extrabold text-slate-900 leading-snug line-clamp-2 group-hover:text-[#008BBB] transition-colors">
+                            <h2 className="text-sm font-extrabold text-foreground leading-snug line-clamp-2 group-hover:text-[#008BBB] transition-colors">
                               {product.name}
                             </h2>
 
@@ -897,7 +927,7 @@ export function DomticProductsListingPage({
                         <div className="p-5 pt-3 border-t border-slate-100 space-y-3">
                           <div className="flex items-center justify-between">
                             <div>
-                              <div className="text-lg font-extrabold text-slate-900">
+                              <div className="text-lg font-extrabold text-foreground">
                                 {product.priceDzd.toLocaleString("fr-DZ")}{" "}
                                 <span className="text-xs font-bold text-slate-500">
                                   DA
@@ -920,7 +950,7 @@ export function DomticProductsListingPage({
                             onClick={() => toggleQuoteItem(product)}
                             className={`w-full py-2.5 px-3 rounded text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                               isInQuote
-                                ? "bg-slate-900 text-white"
+                                ? "bg-fortext-foreground text-white"
                                 : "bg-[#008BBB] hover:bg-[#00739B] text-white"
                             }`}
                           >
@@ -1007,11 +1037,11 @@ export function DomticProductsListingPage({
           <div
             aria-hidden="true"
             onClick={() => setMobileFiltersOpen(false)}
-            className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm"
+            className="fixed inset-0 bg-fortext-foreground/50 backdrop-blur-sm"
           />
           <div className="fixed inset-y-0 left-0 w-full max-w-xs bg-white p-5 overflow-y-auto shadow-2xl border-r border-slate-200">
             <div className="flex items-center justify-between mb-4">
-              <span className="font-extrabold text-base text-slate-900">
+              <span className="font-extrabold text-base text-foreground">
                 Filtrer le catalogue
               </span>
               <button
@@ -1038,7 +1068,7 @@ export function DomticProductsListingPage({
           <div
             aria-hidden="true"
             onClick={() => setQuickViewProduct(null)}
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-fortext-foreground/60 backdrop-blur-sm"
           />
           <div className="relative z-10 bg-white rounded border border-slate-200 max-w-lg w-full overflow-hidden shadow-2xl">
             <div className="relative h-56 bg-slate-100">
@@ -1066,7 +1096,7 @@ export function DomticProductsListingPage({
                   Réf. {quickViewProduct.sku}
                 </span>
               </div>
-              <h3 className="text-xl font-extrabold text-slate-900">
+              <h3 className="text-xl font-extrabold text-foreground">
                 {quickViewProduct.name}
               </h3>
               <div className="space-y-1.5">
@@ -1081,7 +1111,7 @@ export function DomticProductsListingPage({
                 ))}
               </div>
               <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
-                <div className="text-xl font-extrabold text-slate-900">
+                <div className="text-xl font-extrabold text-foreground">
                   {quickViewProduct.priceDzd.toLocaleString("fr-DZ")} DA
                 </div>
                 <button
@@ -1104,7 +1134,7 @@ export function DomticProductsListingPage({
       {toast && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded shadow-lg text-xs font-bold"
+          className="fixed bottom-5 right-5 z-50 bg-fortext-foreground text-white px-4 py-2.5 rounded shadow-lg text-xs font-bold"
         >
           {toast}
         </div>

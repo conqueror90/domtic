@@ -1,6 +1,3 @@
-"use client";
-
-import React, { useState } from "react";
 import {
   ClipboardCheck,
   Wrench,
@@ -62,19 +59,7 @@ const DOMTIC_SERVICES: DomticServiceItem[] = [
 // COMPOSANT PRINCIPAL : SECTION NOS SERVICES (ÉPURÉE)
 // ============================================================================
 
-export function ServicesSection({
-  onAction,
-}: {
-  onAction?: (label: string) => void;
-}) {
-  const [toast, setToast] = useState<string | null>(null);
-
-  const notify = (label: string) => {
-    if (onAction) onAction(label);
-    setToast(label);
-    setTimeout(() => setToast(null), 2400);
-  };
-
+export function ServicesSection() {
   return (
     <section
       id="services"
@@ -94,7 +79,6 @@ export function ServicesSection({
 
           <button
             type="button"
-            onClick={() => notify("Demander un devis")}
             className="px-5 py-2.5 rounded bg-primary hover:bg-[#00739B] text-white text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer self-start sm:self-auto"
           >
             <span>Demander un Devis</span>

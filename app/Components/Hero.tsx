@@ -1,6 +1,3 @@
-"use client";
-
-import React, { useState } from "react";
 import { ShieldCheck, ArrowRight } from "lucide-react";
 import HeroImages from "./Home/HeroImages";
 import Link from "next/link";
@@ -11,19 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 // COMPOSANT HERO DOMTIC (SPLIT + IMAGE)
 // ============================================================================
 
-export function DomticHero({
-  onAction,
-}: {
-  onAction?: (actionLabel: string) => void;
-}) {
-  const [toast, setToast] = useState<string | null>(null);
-
-  const triggerAction = (label: string) => {
-    if (onAction) onAction(label);
-    setToast(label);
-    setTimeout(() => setToast(null), 2600);
-  };
-
+export function DomticHero() {
   return (
     <div className="bg-slate-50 text-slate-900 flex flex-col">
       {/* =================================================================== */}
