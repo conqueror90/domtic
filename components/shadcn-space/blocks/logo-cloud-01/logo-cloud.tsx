@@ -41,7 +41,7 @@ const LogoCloudDemo = () => {
       name: "Brand 5",
     },
     {
-      image: "/assets/marques/09.png",
+      image: "/assets/marques/09s.png",
       name: "Brand 5",
     },
     {
