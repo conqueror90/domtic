@@ -1,0 +1,131 @@
+import { NextRequest, NextResponse } from "next/server";
+import { mkdir, readdir, stat, unlink, writeFile } from "node:fs/promises";
+import path from "node:path";
+import crypto from "node:crypto";
+
+export const runtime = "nodejs";
+
+const UPLOAD_ROOT =
+  process.env.UPLOAD_DIR ||
+  (process.env.NODE_ENV === "production"
+    ? "/uploads"
+    : path.join(process.cwd(), "uploads"));
+
+const ALLOWED_FOLDERS = new Set(["brands", "products", "general"]);
+const ALLOWED_MIME = new Map<string, string>([
+  ["image/jpeg", ".jpg"],
+  ["image/png", ".png"],
+  ["image/webp", ".webp"],
+  ["image/svg+xml", ".svg"],
+]);
+const MAX_BYTES = 8 * 1024 * 1024; // 8 MB
+
+function resolveFolder(raw?: string | null): string {
+  return raw && ALLOWED_FOLDERS.has(raw) ? raw : "general";
+}
+
+function safeFilePath(folder: string, filename: string): string {
+  const cleanName = path.basename(filename);
+  const fullPath = path.resolve(UPLOAD_ROOT, folder, cleanName);
+  const expectedPrefix = path.resolve(UPLOAD_ROOT, folder) + path.sep;
+  if (!fullPath.startsWith(expectedPrefix)) {
+    throw new Error("Invalid file path");
+  }
+  return fullPath;
+}
+
+export async function GET(req: NextRequest) {
+  const folder = resolveFolder(req.nextUrl.searchParams.get("folder"));
+  const dirPath = path.join(UPLOAD_ROOT, folder);
+
+  try {
+    await mkdir(dirPath, { recursive: true });
+    const entries = await readdir(dirPath);
+
+    const files = await Promise.all(
+      entries
+        .filter((name) => !name.startsWith("."))
+        .map(async (name) => {
+          const info = await stat(path.join(dirPath, name));
+          return {
+            name,
+            folder,
+            url: `/uploads/${folder}/${name}`,
+            size: info.size,
+            updatedAt: info.mtime.toISOString(),
+          };
+        }),
+    );
+
+    files.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    return NextResponse.json({ folder, files });
+  } catch (err) {
+    console.error("Upload list error:", err);
+    return NextResponse.json(
+      { error: "Unable to read upload directory." },
+      { status: 500 },
+    );
+  }
+}
+
+export async function POST(req: NextRequest) {
+  const formData = await req.formData();
+  const folder = resolveFolder(formData.get("folder")?.toString());
+  const file = formData.get("file");
+
+  if (!(file instanceof File)) {
+    return NextResponse.json({ error: "No file provided." }, { status: 400 });
+  }
+
+  const ext = ALLOWED_MIME.get(file.type);
+  if (!ext) {
+    return NextResponse.json(
+      { error: "Unsupported format. Use PNG, JPG, WEBP, or SVG." },
+      { status: 400 },
+    );
+  }
+
+  if (file.size > MAX_BYTES) {
+    return NextResponse.json(
+      { error: "File exceeds the 8 MB limit." },
+      { status: 400 },
+    );
+  }
+
+  const dirPath = path.join(UPLOAD_ROOT, folder);
+  await mkdir(dirPath, { recursive: true });
+
+  const id = crypto.randomBytes(6).toString("hex");
+  const filename = `${Date.now()}-${id}${ext}`;
+  const targetPath = safeFilePath(folder, filename);
+
+  const buffer = Buffer.from(await file.arrayBuffer());
+  await writeFile(targetPath, buffer);
+
+  return NextResponse.json(
+    {
+      name: filename,
+      folder,
+      url: `/uploads/${folder}/${filename}`,
+      size: file.size,
+    },
+    { status: 201 },
+  );
+}
+
+export async function DELETE(req: NextRequest) {
+  const folder = resolveFolder(req.nextUrl.searchParams.get("folder"));
+  const name = req.nextUrl.searchParams.get("name") || "";
+
+  if (!name) {
+    return NextResponse.json({ error: "Missing filename." }, { status: 400 });
+  }
+
+  try {
+    const targetPath = safeFilePath(folder, name);
+    await unlink(targetPath);
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "File not found." }, { status: 404 });
+  }
+}

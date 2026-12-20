@@ -11,6 +11,7 @@ import {
   Layers,
   Menu,
   X,
+  HardDriveUpload,
 } from "lucide-react";
 
 interface AdminSidebarProps {
@@ -50,6 +51,7 @@ export function AdminSidebar({ counts }: AdminSidebarProps) {
       icon: Package,
       count: counts.products,
     },
+    { href: "/admin/uploads", label: "Uploads", icon: HardDriveUpload },
   ];
 
   const isActive = (href: string, exact?: boolean) =>
@@ -119,7 +121,7 @@ export function AdminSidebar({ counts }: AdminSidebarProps) {
 
       <div className="p-4 border-t border-slate-200 text-xs text-slate-500">
         <div className="font-bold text-slate-800">Espace Administrateur</div>
-        <div className="text-[11px] mt-0.5">Prisma • PostgreSQL</div>
+        <div className="text-[11px] mt-0.5">PostgreSQL</div>
       </div>
     </div>
   );

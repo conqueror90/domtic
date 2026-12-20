@@ -3,6 +3,8 @@ import { Plus, Pencil, Search } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { deleteProduct } from "@/lib/actions/products";
 import { DeleteButton } from "../Components/DeleteButton";
+import { importProductsCsv } from "@/lib/actions/import";
+import { CsvImportButton } from "@/app/Components/Admin/CSVImportButton";
 
 export default async function ProductsPage({
   searchParams,
@@ -39,13 +41,16 @@ export default async function ProductsPage({
         <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 pl-10 lg:pl-0">
           Gestion des Produits
         </h1>
-        <Link
-          href="/admin/products/new"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary hover:bg-[#00739B] text-white text-xs font-bold shadow-sm"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>Nouveau Produit</span>
-        </Link>
+        <div className="flex gap-2.5 items-center">
+          <CsvImportButton action={importProductsCsv} />
+          <Link
+            href="/admin/products/new"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary hover:bg-[#00739B] text-white text-xs font-bold shadow-sm"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Nouveau Produit</span>
+          </Link>
+        </div>
       </header>
 
       <main className="p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
