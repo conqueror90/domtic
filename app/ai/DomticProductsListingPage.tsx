@@ -13,7 +13,6 @@ import {
   Home,
   Computer,
   ShoppingCart,
-  FileText,
   RotateCcw,
   ChevronRight,
   ChevronLeft,
@@ -30,6 +29,13 @@ import Image from "next/image";
 
 export type ProductCategoryId = "alarms" | "cctv" | "fire" | "smarthome" | "it";
 
+export interface DomticBrandRef {
+  id: string;
+  name: string;
+  slug: string;
+  logoUrl?: string | null;
+}
+
 export interface DomticProduct {
   id: string;
   sku: string;
@@ -38,7 +44,8 @@ export interface DomticProduct {
   category?: ProductCategoryId | { id: string; name: string; slug: string };
   categoryId?: string;
   categoryLabel?: string;
-  brand: string;
+  brand: string | DomticBrandRef;
+  brandId?: string;
   priceDzd: number;
   inStock: boolean;
   badge?: string | null;
@@ -56,8 +63,19 @@ export interface DomticCategoryProp {
   _count?: { products: number };
 }
 
+export interface DomticBrandProp {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  logoUrl?: string | null;
+  active?: boolean;
+  _count?: { products: number };
+}
+
 export interface DomticProductsListingPageProps {
   initialCategories?: DomticCategoryProp[];
+  initialBrands?: DomticBrandProp[];
   initialProducts?: DomticProduct[];
 }
 
@@ -98,6 +116,19 @@ function getProductCategoryLabel(product: DomticProduct): string {
   return "";
 }
 
+// Helpers to normalize product brand
+function getProductBrandName(product: DomticProduct): string {
+  if (typeof product.brand === "string") return product.brand;
+  return product.brand?.name || "";
+}
+
+function getProductBrandSlug(product: DomticProduct): string {
+  if (typeof product.brand === "string") {
+    return product.brand.toLowerCase().replace(/\s+/g, "-");
+  }
+  return product.brand?.slug || "";
+}
+
 const CATEGORIES: {
   id: ProductCategoryId;
   label: string;
@@ -109,145 +140,6 @@ const CATEGORIES: {
   { id: "smarthome", label: "Sécurité à domicile", icon: Home },
   { id: "it", label: "Informatique & Réseaux", icon: Computer },
 ];
-
-const BRANDS = [
-  "Ajax Systems",
-  "Hikvision",
-  "Dahua",
-  "Honeywell",
-  "Ubiquiti",
-  "TP-Link Omada",
-  "Aqara",
-];
-
-/*const PRODUCTS: DomticProduct[] = [
-  {
-    id: "ajax-hub2-kit",
-    sku: "DOM-ALM-001",
-    name: "Kit Alarme Sans Fil Ajax Hub 2 Plus (4G / Wi-Fi)",
-    category: "alarms",
-    categoryLabel: "Alarmes - Intrusions",
-    brand: "Ajax Systems",
-    priceDzd: 68500,
-    inStock: true,
-    badge: "Best-seller",
-    specs: [
-      "Centrale + Détecteur photo + Contact + Télécommande",
-      "Portée radio 2000m",
-    ],
-    image:
-      "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    id: "hik-4k-colorvu",
-    sku: "DOM-CAM-014",
-    name: "Caméra IP Dôme 4K ColorVu PoE Audio Intégré",
-    category: "cctv",
-    categoryLabel: "Vidéosurveillance",
-    brand: "Hikvision",
-    priceDzd: 19800,
-    inStock: true,
-    badge: "4K Ultra HD",
-    specs: ["Vision nocturne couleur 24/7", "Protection IP67 & IK10"],
-    image:
-      "https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    id: "dahua-nvr-16ch",
-    sku: "DOM-NVR-008",
-    name: "Enregistreur NVR 16 Canaux PoE 4K SMD Plus",
-    category: "cctv",
-    categoryLabel: "Vidéosurveillance",
-    brand: "Dahua",
-    priceDzd: 44000,
-    inStock: true,
-    specs: ["16 ports PoE intégrés", "2 baies SATA jusqu'à 20 To"],
-    image:
-      "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    id: "honeywell-ssi-panel",
-    sku: "DOM-INC-022",
-    name: "Centrale Détection Incendie Adressable 2 Boucles EN54",
-    category: "fire",
-    categoryLabel: "Détection d'incendie",
-    brand: "Honeywell",
-    priceDzd: 145000,
-    inStock: true,
-    badge: "Certifié EN54",
-    specs: ["Jusqu'à 250 points adressables", "Écran LCD rétroéclairé"],
-    image:
-      "https://images.unsplash.com/photo-1582139329536-e7284fece509?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    id: "honeywell-optical-smoke",
-    sku: "DOM-INC-035",
-    name: "Détecteur Optique de Fumée Adressable avec Socle",
-    category: "fire",
-    categoryLabel: "Détection d'incendie",
-    brand: "Honeywell",
-    priceDzd: 6400,
-    inStock: true,
-    specs: ["Chambre optique haute sensibilité", "LED d'alarme 360°"],
-    image:
-      "https://images.unsplash.com/photo-1582139329536-e7284fece509?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    id: "aqara-smart-lock-u100",
-    sku: "DOM-DOM-011",
-    name: "Serrure Connectée Biométrique Empreinte, Code & NFC",
-    category: "smarthome",
-    categoryLabel: "Sécurité à domicile",
-    brand: "Aqara",
-    priceDzd: 36900,
-    inStock: true,
-    badge: "Nouveau",
-    specs: ["Déverrouillage 0,3s", "Compatible Apple Home, Matter & Zigbee"],
-    image:
-      "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    id: "ubiquiti-u7-pro",
-    sku: "DOM-NET-041",
-    name: "Borne Wi-Fi 7 Tri-Bande Professionnelle UniFi U7 Pro",
-    category: "it",
-    categoryLabel: "Informatique & Réseaux",
-    brand: "Ubiquiti",
-    priceDzd: 41500,
-    inStock: true,
-    badge: "Wi-Fi 7",
-    specs: ["Débit jusqu'à 9,3 Gbit/s", "Alimentation PoE+ 2.5GbE"],
-    image:
-      "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    id: "omada-switch-24poe",
-    sku: "DOM-NET-052",
-    name: "Switch Administrable 24 Ports Gigabit PoE+ Rackable",
-    category: "it",
-    categoryLabel: "Informatique & Réseaux",
-    brand: "TP-Link Omada",
-    priceDzd: 59000,
-    inStock: false,
-    specs: ["Budget PoE 250W", "4 slots SFP Gigabit"],
-    image:
-      "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    id: "hik-biometric-terminal",
-    sku: "DOM-ACC-019",
-    name: "Terminal Contrôle d'Accès Reconnaissance Faciale & RFID",
-    category: "alarms",
-    categoryLabel: "Alarmes - Intrusions",
-    brand: "Hikvision",
-    priceDzd: 32500,
-    inStock: true,
-    badge: "Pro",
-    specs: ["Écran tactile 4,3 pouces", "Capacité 3 000 visages & cartes"],
-    image:
-      "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80",
-  },
-*/
 
 const PRICE_RANGES = [
   { id: "all", label: "Tous les prix", min: 0, max: Infinity },
@@ -301,6 +193,7 @@ function ProductCardSkeleton() {
 
 export function DomticProductsListingPage({
   initialCategories,
+  initialBrands,
   initialProducts,
 }: DomticProductsListingPageProps) {
   const categoriesSource = useMemo(() => {
@@ -322,18 +215,54 @@ export function DomticProductsListingPage({
     }));
   }, [initialCategories]);
 
-  const productsSource = useMemo(() => {
-    return initialProducts && initialProducts.length > 0
-      ? initialProducts
-      : PRODUCTS;
-  }, [initialProducts]);
+  const productsSource = useMemo(
+    () => initialProducts ?? [],
+    [initialProducts],
+  );
 
   const brandsSource = useMemo(() => {
-    const unique = Array.from(
-      new Set(productsSource.map((p) => p.brand).filter(Boolean)),
-    );
-    return unique.length > 0 ? unique : BRANDS;
-  }, [productsSource]);
+    if (initialBrands && initialBrands.length > 0) {
+      return initialBrands.map((brand) => ({
+        id: brand.id,
+        slug: brand.slug,
+        name: brand.name,
+        logoUrl: brand.logoUrl ?? null,
+        count: brand._count?.products,
+      }));
+    }
+
+    const map = new Map<
+      string,
+      {
+        id: string;
+        slug: string;
+        name: string;
+        logoUrl: string | null;
+        count: number;
+      }
+    >();
+    for (const product of productsSource) {
+      const name = getProductBrandName(product);
+      const slug = getProductBrandSlug(product);
+      if (!name || !slug) continue;
+      const existing = map.get(slug);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(slug, {
+          id: typeof product.brand === "object" ? product.brand.id : slug,
+          slug,
+          name,
+          logoUrl:
+            typeof product.brand === "object"
+              ? (product.brand.logoUrl ?? null)
+              : null,
+          count: 1,
+        });
+      }
+    }
+    return Array.from(map.values());
+  }, [initialBrands, productsSource]);
 
   // ========================================================================
   // URL AS THE SINGLE SOURCE OF TRUTH (next/navigation)
@@ -440,11 +369,11 @@ export function DomticProductsListingPage({
     );
   };
 
-  // Bascule marque (via URL)
-  const toggleBrand = (brand: string) => {
-    const next = selectedBrands.includes(brand)
-      ? selectedBrands.filter((b) => b !== brand)
-      : [...selectedBrands, brand];
+  // Bascule marque (via slug dans l'URL)
+  const toggleBrand = (brandSlug: string) => {
+    const next = selectedBrands.includes(brandSlug)
+      ? selectedBrands.filter((b) => b !== brandSlug)
+      : [...selectedBrands, brandSlug];
     updateUrlParams({ brand: next.length > 0 ? next.join(",") : null }, true);
   };
 
@@ -460,11 +389,14 @@ export function DomticProductsListingPage({
       PRICE_RANGES.find((r) => r.id === selectedPriceRange) || PRICE_RANGES[0];
 
     const list = productsSource.filter((product) => {
+      const brandName = getProductBrandName(product);
+      const brandSlug = getProductBrandSlug(product);
+
       if (
         searchQuery.trim() &&
         !product.name.toLowerCase().includes(searchQuery.toLowerCase()) &&
         !product.sku.toLowerCase().includes(searchQuery.toLowerCase()) &&
-        !product.brand.toLowerCase().includes(searchQuery.toLowerCase())
+        !brandName.toLowerCase().includes(searchQuery.toLowerCase())
       ) {
         return false;
       }
@@ -476,10 +408,7 @@ export function DomticProductsListingPage({
         return false;
       }
 
-      if (
-        selectedBrands.length > 0 &&
-        !selectedBrands.includes(product.brand)
-      ) {
+      if (selectedBrands.length > 0 && !selectedBrands.includes(brandSlug)) {
         return false;
       }
 
@@ -631,36 +560,50 @@ export function DomticProductsListingPage({
         </h3>
         <div className="space-y-2">
           {brandsSource.map((brand) => {
-            const checked = selectedBrands.includes(brand);
+            const checked = selectedBrands.includes(brand.slug);
             return (
               <label
-                key={brand}
-                className="flex items-center gap-2.5 cursor-pointer group"
+                key={brand.id}
+                className="flex items-center justify-between cursor-pointer group"
               >
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => toggleBrand(brand)}
-                  className="sr-only"
-                />
-                <span
-                  className={`w-4 h-4 rounded flex items-center justify-center border transition-colors ${
-                    checked
-                      ? "bg-[#008BBB] border-[#008BBB] text-white"
-                      : "border-slate-300 bg-white group-hover:border-[#008BBB]"
-                  }`}
-                >
-                  {checked && <Check className="w-3 h-3" />}
-                </span>
-                <span
-                  className={`text-xs font-bold ${
-                    checked
-                      ? "text-[#008BBB]"
-                      : "text-slate-700 group-hover:text-slate-950"
-                  }`}
-                >
-                  {brand}
-                </span>
+                <div className="flex items-center gap-2.5">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleBrand(brand.slug)}
+                    className="sr-only"
+                  />
+                  <span
+                    className={`w-4 h-4 rounded flex items-center justify-center border transition-colors ${
+                      checked
+                        ? "bg-[#008BBB] border-[#008BBB] text-white"
+                        : "border-slate-300 bg-white group-hover:border-[#008BBB]"
+                    }`}
+                  >
+                    {checked && <Check className="w-3 h-3" />}
+                  </span>
+                  {brand.logoUrl && (
+                    <img
+                      src={brand.logoUrl}
+                      alt={brand.name}
+                      className="w-4 h-4 object-contain shrink-0"
+                    />
+                  )}
+                  <span
+                    className={`text-xs font-bold ${
+                      checked
+                        ? "text-[#008BBB]"
+                        : "text-slate-700 group-hover:text-slate-950"
+                    }`}
+                  >
+                    {brand.name}
+                  </span>
+                </div>
+                {typeof brand.count === "number" && (
+                  <span className="text-[11px] font-bold text-slate-400">
+                    {brand.count}
+                  </span>
+                )}
               </label>
             );
           })}
@@ -858,6 +801,7 @@ export function DomticProductsListingPage({
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                   {paginatedProducts.map((product) => {
                     const isInQuote = quoteList.includes(product.id);
+                    const brandName = getProductBrandName(product);
                     return (
                       <article
                         key={product.id}
@@ -877,11 +821,6 @@ export function DomticProductsListingPage({
                                 height={600}
                               />
                             </Link>
-                            {/*<img
-                              src={getProductImage(product)}
-                              alt={product.name}
-                              className="w-full h-full object-cover transition-transform duration-300"
-                            />*/}
                             {product.badge && (
                               <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-[#008BBB] text-white text-[10px] font-extrabold uppercase tracking-wider">
                                 {product.badge}
@@ -900,7 +839,7 @@ export function DomticProductsListingPage({
                           <div className="p-5 space-y-2.5">
                             <div className="flex items-center justify-between text-[11px] font-bold">
                               <span className="text-[#008BBB]">
-                                {product.brand}
+                                {brandName}
                               </span>
                               <span className="text-slate-400">
                                 Réf. {product.sku}
@@ -956,7 +895,7 @@ export function DomticProductsListingPage({
                             onClick={() => toggleQuoteItem(product)}
                             className={`w-full py-2.5 px-3 rounded text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                               isInQuote
-                                ? "bg-fortext-foreground text-white"
+                                ? "bg-slate-900 text-white"
                                 : "bg-[#008BBB] hover:bg-[#00739B] text-white"
                             }`}
                           >
@@ -1043,7 +982,7 @@ export function DomticProductsListingPage({
           <div
             aria-hidden="true"
             onClick={() => setMobileFiltersOpen(false)}
-            className="fixed inset-0 bg-fortext-foreground/50 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm"
           />
           <div className="fixed inset-y-0 left-0 w-full max-w-xs bg-white p-5 overflow-y-auto shadow-2xl border-r border-slate-200">
             <div className="flex items-center justify-between mb-4">
@@ -1074,7 +1013,7 @@ export function DomticProductsListingPage({
           <div
             aria-hidden="true"
             onClick={() => setQuickViewProduct(null)}
-            className="fixed inset-0 bg-fortext-foreground/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"
           />
           <div className="relative z-10 bg-white rounded border border-slate-200 max-w-lg w-full overflow-hidden shadow-2xl">
             <div className="relative h-56 bg-slate-100">
@@ -1095,7 +1034,7 @@ export function DomticProductsListingPage({
             <div className="p-6 space-y-4">
               <div className="flex items-center justify-between text-xs font-bold">
                 <span className="text-[#008BBB]">
-                  {quickViewProduct.brand} •{" "}
+                  {getProductBrandName(quickViewProduct)} •{" "}
                   {getProductCategoryLabel(quickViewProduct)}
                 </span>
                 <span className="text-slate-400">
@@ -1140,7 +1079,7 @@ export function DomticProductsListingPage({
       {toast && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 bg-fortext-foreground text-white px-4 py-2.5 rounded shadow-lg text-xs font-bold"
+          className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded shadow-lg text-xs font-bold"
         >
           {toast}
         </div>
