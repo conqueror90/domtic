@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
@@ -11,16 +10,18 @@ import {
 import ProductDetailSuspense from "@/app/Components/produit/ProductDetailSuspense";
 
 // ============================================================================
-// FETCH PRODUIT PAR ID OU SKU (Next.js 16 - Cache Components)
+// FETCH PRODUIT PAR SLUG (avec fallback SKU/ID optionnel)
 // ============================================================================
-async function getProductById(id: string): Promise<ProductDetailData | null> {
-  "use cache";
+async function getProductBySlug(
+  slug: string,
+): Promise<ProductDetailData | null> {
+  /*"use cache";
 
-  cacheTag("catalog");
+  cacheTag("catalog");*/
 
   const product = await prisma.product.findFirst({
     where: {
-      OR: [{ id }, { sku: id }],
+      OR: [{ slug }, { sku: slug }, { id: slug }],
     },
     include: {
       category: true,
@@ -32,6 +33,7 @@ async function getProductById(id: string): Promise<ProductDetailData | null> {
   return {
     id: product.id,
     sku: product.sku,
+    slug: product.slug,
     brand: product.brand,
     name: product.name,
     priceDzd: product.priceDzd,
@@ -53,8 +55,8 @@ async function getProductById(id: string): Promise<ProductDetailData | null> {
 // ============================================================================
 // LOADER ASYNCHRONE
 // ============================================================================
-async function ProductDetailLoader({ id }: { id: string }) {
-  const product = await getProductById(id);
+async function ProductDetailLoader({ slug }: { slug: string }) {
+  const product = await getProductBySlug(slug);
 
   if (!product) {
     notFound();
@@ -67,7 +69,7 @@ async function ProductDetailLoader({ id }: { id: string }) {
           <Breadcrumbs
             labels={{
               produits: "Catalogue Produits",
-              [id]: product.name,
+              [slug]: product.name,
             }}
           />
         </Container>
@@ -85,11 +87,11 @@ async function ProductDetailLoader({ id }: { id: string }) {
 async function ProductDetailRoute({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }) {
-  const { id } = await params;
+  const { slug } = await params;
 
-  return <ProductDetailLoader id={id} />;
+  return <ProductDetailLoader slug={slug} />;
 }
 
 // ============================================================================
@@ -135,12 +137,12 @@ function ProductDetailFallback() {
 }
 
 // ============================================================================
-// PAGE DYNAMIQUE : /produits/[id]
+// PAGE DYNAMIQUE : /produits/[slug]
 // ============================================================================
 export default function SingleProductPage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }) {
   return (
     <ProductDetailSuspense fallback={<ProductDetailFallback />}>

@@ -1,41 +1,99 @@
 import { Marquee } from "@/components/shadcn-space/animations/marquee";
+import Image from "next/image";
 
 type BrandList = {
   image: string;
-  lightimg: string;
   name: string;
 };
 
 const LogoCloudDemo = () => {
   const brandList: BrandList[] = [
     {
-      image: "https://images.shadcnspace.com/assets/brand-logo/logoipsum-1.svg",
-      lightimg:
-        "https://images.shadcnspace.com/assets/brand-logo/logoipsum-light-1.svg",
+      image: "/assets/marques/01.png",
       name: "Brand 1",
     },
     {
-      image: "https://images.shadcnspace.com/assets/brand-logo/logoipsum-2.svg",
-      lightimg:
-        "https://images.shadcnspace.com/assets/brand-logo/logoipsum-light-2.svg",
+      image: "/assets/marques/02.png",
       name: "Brand 2",
     },
     {
-      image: "https://images.shadcnspace.com/assets/brand-logo/logoipsum-3.svg",
-      lightimg:
-        "https://images.shadcnspace.com/assets/brand-logo/logoipsum-light-3.svg",
+      image: "/assets/marques/03.png",
       name: "Brand 3",
     },
     {
-      image: "https://images.shadcnspace.com/assets/brand-logo/logoipsum-4.svg",
-      lightimg:
-        "https://images.shadcnspace.com/assets/brand-logo/logoipsum-light-4.svg",
+      image: "/assets/marques/04.png",
       name: "Brand 4",
     },
     {
-      image: "https://images.shadcnspace.com/assets/brand-logo/logoipsum-5.svg",
-      lightimg:
-        "https://images.shadcnspace.com/assets/brand-logo/logoipsum-light-5.svg",
+      image: "/assets/marques/05.png",
+      name: "Brand 5",
+    },
+    {
+      image: "/assets/marques/06.png",
+      name: "Brand 5",
+    },
+    {
+      image: "/assets/marques/07.png",
+      name: "Brand 5",
+    },
+    {
+      image: "/assets/marques/08.png",
+      name: "Brand 5",
+    },
+    {
+      image: "/assets/marques/09.png",
+      name: "Brand 5",
+    },
+    {
+      image: "/assets/marques/10.png",
+      name: "Brand 5",
+    },
+    {
+      image: "/assets/marques/11.png",
+      name: "Brand 5",
+    },
+    {
+      image: "/assets/marques/12.png",
+      name: "Brand 5",
+    },
+    {
+      image: "/assets/marques/13.png",
+      name: "Brand 5",
+    },
+    {
+      image: "/assets/marques/14.png",
+      name: "Brand 5",
+    },
+    {
+      image: "/assets/marques/15.png",
+      name: "Brand 5",
+    },
+    {
+      image: "/assets/marques/16.png",
+      name: "Brand 5",
+    },
+    {
+      image: "/assets/marques/17.png",
+      name: "Brand 5",
+    },
+    {
+      image: "/assets/marques/18.png",
+      name: "Brand 5",
+    },
+    {
+      image: "/assets/marques/19.png",
+      name: "Brand 5",
+    },
+    {
+      image: "/assets/marques/20.png",
+      name: "Brand 5",
+    },
+    {
+      image: "/assets/marques/21.png",
+      name: "Brand 5",
+    },
+    {
+      image: "/assets/marques/22.png",
       name: "Brand 5",
     },
   ];
@@ -43,18 +101,15 @@ const LogoCloudDemo = () => {
   return (
     <>
       <div className="lg:py-8 sm:py-6 py-6 relative overflow-hidden bg-white border-b border-b-slate-200">
-        <Marquee pauseOnHover className="[--duration:20s] p-0">
+        <Marquee className="[--duration:60s] p-0">
           {brandList.map((brand, index) => (
             <div key={index}>
-              <img
+              <Image
                 src={brand.image}
                 alt={brand.name}
-                className="w-36 h-8 mr-6 lg:mr-20 dark:hidden"
-              />
-              <img
-                src={brand.lightimg}
-                alt={brand.name}
-                className="hidden dark:block w-36 h-8 mr-12 lg:mr-20"
+                className="w-36 h-12 mr-6 lg:mr-20 dark:hidden"
+                width={144}
+                height={48}
               />
             </div>
           ))}

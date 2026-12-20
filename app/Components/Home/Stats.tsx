@@ -3,7 +3,7 @@ import Container from "../Container";
 
 export function StatsSection() {
   return (
-    <section className="bg-slate-50 border-b border-b-slate-200">
+    <section className="bg-white border-b border-b-slate-200">
       <Container className="py-10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl space-y-2">

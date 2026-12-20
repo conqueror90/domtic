@@ -27,6 +27,7 @@ export interface ProductDetailData {
   sku: string;
   brand: string;
   name: string;
+  slug: string;
   priceDzd: number;
   stock?: number;
   inStock: boolean;

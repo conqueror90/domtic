@@ -18,13 +18,11 @@ async function seedAdmin() {
     throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD are required.");
   }
 
-  // Check whether the admin already exists
   let user = await prisma.user.findUnique({
     where: { email },
   });
 
   if (!user) {
-    // Create user through Better Auth
     await auth.api.signUpEmail({
       body: {
         name,
@@ -46,7 +44,7 @@ async function seedAdmin() {
 }
 
 async function main() {
-  console.log("Seeding Domtic categories and products...");
+  console.log("Seeding Domtic categories, brands, and products...");
 
   const categoriesData = [
     {
@@ -85,7 +83,6 @@ async function main() {
     },
   ];
 
-  // Upsert des catégories pour éviter les doublons
   const categoryMap = new Map<string, string>();
   for (const cat of categoriesData) {
     const record = await prisma.category.upsert({
@@ -100,11 +97,80 @@ async function main() {
     categoryMap.set(cat.slug, record.id);
   }
 
+  const brandsData = [
+    {
+      name: "Ajax Systems",
+      slug: "ajax-systems",
+      description: "Systèmes d'alarme sans fil professionnels et domotique.",
+      logoUrl: null,
+      active: true,
+    },
+    {
+      name: "Hikvision",
+      slug: "hikvision",
+      description: "Vidéosurveillance IP, caméras 4K et contrôle d'accès.",
+      logoUrl: null,
+      active: true,
+    },
+    {
+      name: "Dahua",
+      slug: "dahua",
+      description: "Enregistreurs NVR, caméras solaires et solutions IA.",
+      logoUrl: null,
+      active: true,
+    },
+    {
+      name: "Honeywell",
+      slug: "honeywell",
+      description: "Détection incendie adressable EN54 et éclairage BAES.",
+      logoUrl: null,
+      active: true,
+    },
+    {
+      name: "Aqara",
+      slug: "aqara",
+      description:
+        "Sécurité connectée, serrures biométriques et Zigbee/Matter.",
+      logoUrl: null,
+      active: true,
+    },
+    {
+      name: "Ubiquiti",
+      slug: "ubiquiti",
+      description: "Bornes Wi-Fi 7 UniFi, passerelles VPN et réseaux pro.",
+      logoUrl: null,
+      active: true,
+    },
+    {
+      name: "TP-Link Omada",
+      slug: "tp-link-omada",
+      description: "Switchs PoE+ administrables et infrastructure réseau.",
+      logoUrl: null,
+      active: true,
+    },
+  ];
+
+  const brandMap = new Map<string, string>();
+  for (const brand of brandsData) {
+    const record = await prisma.brand.upsert({
+      where: { slug: brand.slug },
+      update: {
+        name: brand.name,
+        description: brand.description,
+        logoUrl: brand.logoUrl,
+        active: brand.active,
+      },
+      create: brand,
+    });
+    brandMap.set(brand.name, record.id);
+  }
+
   const productsData = [
     {
       sku: "DOM-ALM-001",
+      slug: "kit-alarme-sans-fil-ajax-hub-2-plus-4g-wi-fi-dom-alm-001",
       name: "Kit Alarme Sans Fil Ajax Hub 2 Plus (4G / Wi-Fi)",
-      brand: "Ajax Systems",
+      brandName: "Ajax Systems",
       priceDzd: 68500,
       stock: 14,
       inStock: true,
@@ -121,8 +187,9 @@ async function main() {
     },
     {
       sku: "DOM-CAM-014",
+      slug: "camera-ip-dome-4k-colorvu-poe-audio-integre-dom-cam-014",
       name: "Caméra IP Dôme 4K ColorVu PoE Audio Intégré",
-      brand: "Hikvision",
+      brandName: "Hikvision",
       priceDzd: 19800,
       stock: 32,
       inStock: true,
@@ -135,8 +202,9 @@ async function main() {
     },
     {
       sku: "DOM-NVR-008",
+      slug: "enregistreur-nvr-16-canaux-poe-4k-smd-plus-dom-nvr-008",
       name: "Enregistreur NVR 16 Canaux PoE 4K SMD Plus",
-      brand: "Dahua",
+      brandName: "Dahua",
       priceDzd: 44000,
       stock: 9,
       inStock: true,
@@ -149,8 +217,9 @@ async function main() {
     },
     {
       sku: "DOM-INC-022",
+      slug: "centrale-detection-incendie-adressable-2-boucles-en54-dom-inc-022",
       name: "Centrale Détection Incendie Adressable 2 Boucles EN54",
-      brand: "Honeywell",
+      brandName: "Honeywell",
       priceDzd: 145000,
       stock: 4,
       inStock: true,
@@ -163,8 +232,9 @@ async function main() {
     },
     {
       sku: "DOM-DOM-011",
+      slug: "serrure-connectee-biometrique-empreinte-code-nfc-dom-dom-011",
       name: "Serrure Connectée Biométrique Empreinte, Code & NFC",
-      brand: "Aqara",
+      brandName: "Aqara",
       priceDzd: 36900,
       stock: 18,
       inStock: true,
@@ -177,8 +247,9 @@ async function main() {
     },
     {
       sku: "DOM-NET-041",
+      slug: "borne-wi-fi-7-tri-bande-professionnelle-unifi-u7-pro-dom-net-041",
       name: "Borne Wi-Fi 7 Tri-Bande Professionnelle UniFi U7 Pro",
-      brand: "Ubiquiti",
+      brandName: "Ubiquiti",
       priceDzd: 41500,
       stock: 11,
       inStock: true,
@@ -191,8 +262,9 @@ async function main() {
     },
     {
       sku: "DOM-ALM-002",
+      slug: "sirene-exterieure-sans-fil-ajax-streetsiren-doubledeck-dom-alm-002",
       name: "Sirène Extérieure Sans Fil Ajax StreetSiren DoubleDeck",
-      brand: "Ajax Systems",
+      brandName: "Ajax Systems",
       priceDzd: 21500,
       stock: 20,
       inStock: true,
@@ -205,8 +277,9 @@ async function main() {
     },
     {
       sku: "DOM-ACC-019",
+      slug: "terminal-controle-dacces-reconnaissance-faciale-rfid-dom-acc-019",
       name: "Terminal Contrôle d'Accès Reconnaissance Faciale & RFID",
-      brand: "Hikvision",
+      brandName: "Hikvision",
       priceDzd: 32500,
       stock: 12,
       inStock: true,
@@ -219,8 +292,9 @@ async function main() {
     },
     {
       sku: "DOM-ALM-003",
+      slug: "detecteur-de-mouvement-exterieur-double-rideau-ajax-dom-alm-003",
       name: "Détecteur de Mouvement Extérieur Double Rideau Ajax",
-      brand: "Ajax Systems",
+      brandName: "Ajax Systems",
       priceDzd: 28900,
       stock: 7,
       inStock: true,
@@ -236,8 +310,9 @@ async function main() {
     },
     {
       sku: "DOM-CAM-015",
+      slug: "camera-motorisee-ptz-4k-zoom-optique-25x-darkfighter-dom-cam-015",
       name: "Caméra Motorisée PTZ 4K Zoom Optique 25x DarkFighter",
-      brand: "Hikvision",
+      brandName: "Hikvision",
       priceDzd: 89000,
       stock: 3,
       inStock: true,
@@ -250,8 +325,9 @@ async function main() {
     },
     {
       sku: "DOM-CAM-016",
+      slug: "camera-solaire-4g-autonome-2k-vision-nocturne-couleur-dom-cam-016",
       name: "Caméra Solaire 4G Autonome 2K Vision Nocturne Couleur",
-      brand: "Dahua",
+      brandName: "Dahua",
       priceDzd: 34500,
       stock: 15,
       inStock: true,
@@ -264,8 +340,9 @@ async function main() {
     },
     {
       sku: "DOM-INC-035",
+      slug: "detecteur-optique-de-fumee-adressable-avec-socle-dom-inc-035",
       name: "Détecteur Optique de Fumée Adressable avec Socle",
-      brand: "Honeywell",
+      brandName: "Honeywell",
       priceDzd: 6400,
       stock: 60,
       inStock: true,
@@ -278,8 +355,9 @@ async function main() {
     },
     {
       sku: "DOM-INC-036",
+      slug: "declencheur-manuel-incendie-rouge-adressable-en54-dom-inc-036",
       name: "Déclencheur Manuel Incendie Rouge Adressable EN54",
-      brand: "Honeywell",
+      brandName: "Honeywell",
       priceDzd: 4800,
       stock: 45,
       inStock: true,
@@ -292,8 +370,9 @@ async function main() {
     },
     {
       sku: "DOM-INC-037",
+      slug: "bloc-autonome-declairage-de-securite-baes-led-45lm-dom-inc-037",
       name: "Bloc Autonome d'Éclairage de Sécurité BAES LED 45lm",
-      brand: "Honeywell",
+      brandName: "Honeywell",
       priceDzd: 7900,
       stock: 25,
       inStock: true,
@@ -306,8 +385,9 @@ async function main() {
     },
     {
       sku: "DOM-DOM-012",
+      slug: "sonnette-video-connectee-wi-fi-2k-avec-carillon-dom-dom-012",
       name: "Sonnette Vidéo Connectée Wi-Fi 2K avec Carillon",
-      brand: "Aqara",
+      brandName: "Aqara",
       priceDzd: 24900,
       stock: 16,
       inStock: true,
@@ -323,8 +403,9 @@ async function main() {
     },
     {
       sku: "DOM-DOM-013",
+      slug: "kit-camera-interieure-pan-tilt-360-hub-zigbee-dom-dom-013",
       name: "Kit Caméra Intérieure Pan-Tilt 360° & Hub Zigbee",
-      brand: "Aqara",
+      brandName: "Aqara",
       priceDzd: 14500,
       stock: 22,
       inStock: true,
@@ -340,8 +421,9 @@ async function main() {
     },
     {
       sku: "DOM-NET-052",
+      slug: "switch-administrable-24-ports-gigabit-poe-rackable-dom-net-052",
       name: "Switch Administrable 24 Ports Gigabit PoE+ Rackable",
-      brand: "TP-Link Omada",
+      brandName: "TP-Link Omada",
       priceDzd: 59000,
       stock: 0,
       inStock: false,
@@ -354,8 +436,9 @@ async function main() {
     },
     {
       sku: "DOM-NET-053",
+      slug: "passerelle-routeur-vpn-multi-wan-professionnelle-dom-net-053",
       name: "Passerelle Routeur VPN Multi-WAN Professionnelle",
-      brand: "Ubiquiti",
+      brandName: "Ubiquiti",
       priceDzd: 38000,
       stock: 8,
       inStock: true,
@@ -368,16 +451,17 @@ async function main() {
     },
   ];
 
-  // Upsert des produits liés à leur catégorie
   for (const prod of productsData) {
     const categoryId = categoryMap.get(prod.categorySlug);
-    if (!categoryId) continue;
+    const brandId = brandMap.get(prod.brandName);
+    if (!categoryId || !brandId) continue;
 
     await prisma.product.upsert({
       where: { sku: prod.sku },
       update: {
         name: prod.name,
-        brand: prod.brand,
+        slug: prod.slug,
+        brandId,
         priceDzd: prod.priceDzd,
         stock: prod.stock,
         inStock: prod.inStock,
@@ -389,7 +473,8 @@ async function main() {
       create: {
         sku: prod.sku,
         name: prod.name,
-        brand: prod.brand,
+        slug: prod.slug,
+        brandId,
         priceDzd: prod.priceDzd,
         stock: prod.stock,
         inStock: prod.inStock,
@@ -414,14 +499,3 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
-
-/*
-main()
-  .catch((e) => {
-    console.error("Seed error:", e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
-*/

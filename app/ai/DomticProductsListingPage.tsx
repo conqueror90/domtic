@@ -34,6 +34,7 @@ export interface DomticProduct {
   id: string;
   sku: string;
   name: string;
+  slug: string;
   category?: ProductCategoryId | { id: string; name: string; slug: string };
   categoryId?: string;
   categoryLabel?: string;
@@ -119,7 +120,7 @@ const BRANDS = [
   "Aqara",
 ];
 
-const PRODUCTS: DomticProduct[] = [
+/*const PRODUCTS: DomticProduct[] = [
   {
     id: "ajax-hub2-kit",
     sku: "DOM-ALM-001",
@@ -246,7 +247,7 @@ const PRODUCTS: DomticProduct[] = [
     image:
       "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80",
   },
-];
+*/
 
 const PRICE_RANGES = [
   { id: "all", label: "Tous les prix", min: 0, max: Infinity },
@@ -866,7 +867,7 @@ export function DomticProductsListingPage({
                           <div className="relative h-48 bg-slate-100 overflow-hidden">
                             <Link
                               prefetch={false}
-                              href={`/produits/${product.id}`}
+                              href={`/produits/${product.slug}`}
                             >
                               <Image
                                 src={getProductImage(product)}
@@ -906,9 +907,14 @@ export function DomticProductsListingPage({
                               </span>
                             </div>
 
-                            <h2 className="text-sm font-extrabold text-foreground leading-snug line-clamp-2 group-hover:text-[#008BBB] transition-colors">
-                              {product.name}
-                            </h2>
+                            <Link
+                              prefetch={false}
+                              href={`/produits/${product.slug}`}
+                            >
+                              <h2 className="text-sm font-extrabold text-foreground leading-snug line-clamp-2 group-hover:text-[#008BBB] transition-colors">
+                                {product.name}
+                              </h2>
+                            </Link>
 
                             <ul className="space-y-1 pt-1">
                               {product.specs.map((spec) => (

@@ -4,6 +4,7 @@ import ServicesSection from "../Components/Home/Services";
 import PortfolioSection from "../Components/Home/Portfolio";
 import StatsSection from "../Components/Home/Stats";
 import { Metadata } from "next";
+import BrandsSection from "../Components/Home/Brands";
 
 export const metadata: Metadata = {
   title: "Accueil | Domtic",
@@ -16,6 +17,7 @@ export default function Home() {
       <LogoCloudDemo />
       <ServicesSection />
       <PortfolioSection />
+      <BrandsSection />
       <StatsSection />
     </>
   );
