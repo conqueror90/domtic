@@ -47,20 +47,22 @@ export function DeleteButton({ itemName, onDelete }: DeleteButtonProps) {
         >
           <div
             onClick={() => setOpen(false)}
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-fortext-foreground/60 backdrop-blur-sm"
           />
-          <div className="relative z-10 bg-white rounded border border-slate-200 max-w-sm w-full p-6 shadow-2xl space-y-4">
-            <div className="flex items-start gap-3">
+          <div className="relative z-10 bg-white rounded border border-slate-200 w-full max-w-sm min-w-0 p-6 shadow-2xl space-y-4">
+            <div className="flex items-start gap-3 min-w-0 w-full">
               <div className="w-10 h-10 rounded bg-red-50 text-red-600 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5" />
               </div>
-              <div>
-                <h3 className="text-sm font-extrabold text-slate-900">
+
+              <div className="flex-1 min-w-0 overflow-hidden">
+                <h3 className="text-sm font-extrabold text-foreground">
                   Confirmer la suppression
                 </h3>
+
                 <p className="text-xs text-slate-600 mt-1 leading-relaxed">
                   Voulez-vous vraiment supprimer{" "}
-                  <span className="font-bold text-slate-900">
+                  <span className="font-bold text-foreground break-all!">
                     « {itemName} »
                   </span>{" "}
                   ?

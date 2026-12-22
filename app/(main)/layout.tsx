@@ -15,10 +15,26 @@ export const metadata: Metadata = {
     default: "Domtic",
     template: "%s | Domtic",
   },
-  description: "Impressions de tous types de cartes de visite etc.",
+  description: "Sécurité électronique, domotique et informatique.",
+  openGraph: {
+    title: "Domtic | Sécurité Électronique",
+    description: "Sécurité électronique, domotique et informatique.",
+    url: "https://domtic.dz",
+    siteName: "Domtic",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Domtic - Sécurité Électronique",
+      },
+    ],
+    locale: "fr_DZ",
+    type: "website",
+  },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function MainLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"

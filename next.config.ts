@@ -14,7 +14,8 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   experimental: {
-    agentFeedback: true,
+    agentFeedback: false,
+    globalNotFound: true,
   },
   //cacheComponents: true,
   //partialPrefetching: true,

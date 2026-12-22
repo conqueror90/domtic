@@ -12,23 +12,19 @@ const FOOTER_CATEGORIES = [
 ];
 
 const FOOTER_COMPANY = [
-  { label: "Accueil", href: "#accueil" },
-  { label: "Nos Services & Installation", href: "#services" },
-  { label: "À Propos de Domtic", href: "#a-propos" },
-  { label: "Contrats de Maintenance", href: "#maintenance" },
+  { label: "Accueil", href: "/" },
+  { label: "Nos Produits", href: "/produits" },
+  { label: "Nos Services", href: "/services" },
+  { label: "À Propos de Domtic", href: "/a-propos" },
   { label: "Demander un Devis", href: "#devis" },
-  { label: "Contact", href: "#contact" },
+  { label: "Contact", href: "/contact" },
 ];
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-export function Footer({
-  onNavigate,
-}: {
-  onNavigate?: (label: string, href?: string) => void;
-}) {
+export function Footer() {
   return (
-    <div className="bg-slate-100 text-slate-900 flex flex-col">
+    <div className="bg-slate-100 text-foreground flex flex-col">
       {/* =================================================================== */}
       {/* FOOTER : AVEC BANDEAU DEVIS SUPÉRIEUR                               */}
       {/* =================================================================== */}
@@ -87,7 +83,7 @@ export function Footer({
             </div>
 
             <div>
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-3">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-foreground mb-3">
                 Catégories
               </h4>
               <ul className="space-y-2">
@@ -105,7 +101,7 @@ export function Footer({
             </div>
 
             <div>
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-3">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-foreground mb-3">
                 Navigation
               </h4>
               <ul className="space-y-2">
@@ -123,7 +119,7 @@ export function Footer({
             </div>
 
             <div className="space-y-2.5 text-xs font-semibold text-slate-700">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-3">
+              <h4 className="text-xs font-extrabold uppercase tracking-wider text-foreground mb-3">
                 Horaires & Contact
               </h4>
               <div className="flex items-center gap-2">

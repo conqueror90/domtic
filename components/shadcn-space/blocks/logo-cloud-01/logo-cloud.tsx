@@ -107,7 +107,7 @@ const LogoCloudDemo = () => {
               <Image
                 src={brand.image}
                 alt={brand.name}
-                className="w-36 h-12 mr-6 lg:mr-20 dark:hidden"
+                className="w-36 h-12 mr-6 lg:mr-20 object-contain dark:hidden"
                 width={144}
                 height={48}
               />
