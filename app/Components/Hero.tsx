@@ -454,7 +454,7 @@ export function DomticHero() {
             {/* Colonne Droite : Grille d'icônes des 8 services (bg blanc + couleur dédiée + titre au hover) */}
             <div className="lg:col-span-5 flex lg:justify-end">
               <div className="w-full max-w-md rounded-2xl bg-white/5 backdrop-blur-md border border-white/15 p-5 sm:p-6 shadow-2xl">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
                   {SIMPLE_SERVICES.map((service) => {
                     const Icon = service.icon;
                     return (
