@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   HardDriveUpload,
+  FileBadge,
 } from "lucide-react";
 
 interface AdminSidebarProps {
@@ -52,10 +53,11 @@ export function AdminSidebar({ counts }: AdminSidebarProps) {
       count: counts.products,
     },
     { href: "/admin/uploads", label: "Uploads", icon: HardDriveUpload },
+    { href: "/", label: "Le Site", icon: FileBadge },
   ];
 
   const isActive = (href: string, exact?: boolean) =>
-    exact ? pathname === href : pathname.startsWith(href);
+    exact || href === "/" ? pathname === href : pathname.startsWith(href);
 
   const content = (
     <div className="flex flex-col h-full justify-between">

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" fill="none">
+  <!-- Wall Mount Bracket -->
+  <rect x="4" y="42" width="8" height="54" rx="4" fill="#FFFFFF"/>
+  <rect x="10" y="68" width="16" height="10" rx="2" fill="#FFFFFF"/>
+
+  <!-- Curved Cable -->
+  <path d="M10 48C22 48 20 18 38 18H44" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Circular Swivel Joint & Arm -->
+  <circle cx="32" cy="73" r="11" fill="#FFFFFF"/>
+  <path d="M31 66L44 48L53 54L40 72Z" fill="#FFFFFF"/>
+
+  <!-- Camera Main Body (Tilted) -->
+  <path d="M40 21L136 53L123 80L35 50C32 49 30 45 31 41L36 25C37 22 38 20 40 21Z" fill="#FFFFFF"/>
+
+  <!-- Top Visor / Rain Shield -->
+  <path d="M45 4L154 41C156 42 156 44 155 46L151 54L41 17L45 4Z" fill="#FFFFFF"/>
+
+  <!-- Front Lens Barrel -->
+  <path d="M134 55L148 60L140 82L126 77Z" fill="#FFFFFF"/>
+</svg>

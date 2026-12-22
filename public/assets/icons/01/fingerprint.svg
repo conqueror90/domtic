@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <!-- Corner Brackets -->
+  <path d="M12 30V18C12 14.6863 14.6863 12 18 12H30" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M98 12H110C113.314 12 116 14.6863 116 18V30" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 98V110C12 113.314 14.6863 116 18 116H30" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M98 116H110C113.314 116 116 113.314 116 110V98" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Horizontal Scan Line -->
+  <line x1="8" y1="74" x2="120" y2="74" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Fingerprint Arcs (Top Half) -->
+  <path d="M35 34C42 26 52 21 64 21C69 21 74 22 78 24" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M27 52C28 38 43 32 64 32C85 32 99 45 100 62" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M36 62C37 47 49 41 64 41C79 41 90 50 91 63" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M46 63C47 54 54 49 64 49C74 49 81 55 82 63" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M55 63C56 59 59 57 64 57C69 57 72 59 73 63" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+
+  <!-- Fingerprint Arcs (Bottom Half) -->
+  <path d="M32 85C35 97 48 106 64 106C70 106 76 105 81 102" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M44 85C47 93 55 97 64 97C73 97 82 92 86 85" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M56 85C58 88 61 89 65 89C70 89 74 87 76 85" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+</svg>
