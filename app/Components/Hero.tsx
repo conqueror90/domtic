@@ -1,5 +1,6 @@
 import { ShieldCheck, ArrowRight, Flame, Wind, Tv } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 // ============================================================================
 // ICÔNES SVG PERSONNALISÉES (CURRENTCOLOR POUR COULEURS & HOVER)
@@ -330,48 +331,56 @@ const SIMPLE_SERVICES = [
   {
     id: "cctv",
     icon: CameraSvg,
+    slug: "video-surveillance",
     label: "Vidéosurveillance",
     colorClass: "text-sky-600 hover:bg-sky-600",
   },
   {
     id: "intrusion",
     icon: AlarmSvg,
+    slug: "systemes-anti-intrusion",
     label: "Anti-Intrusion",
     colorClass: "text-sky-600 hover:bg-sky-600",
   },
   {
     id: "fire",
     icon: Flame,
+    slug: "detection-incendie",
     label: "Détection Incendie",
     colorClass: "text-rose-600 hover:bg-rose-600",
   },
   {
     id: "smoke",
     icon: Wind,
+    slug: "desenfumage-et-asservissement",
     label: "Désenfumage",
     colorClass: "text-sky-600 hover:bg-sky-600",
   },
   {
     id: "access",
     icon: AccessSvg,
+    slug: "controle-dacces",
     label: "Contrôle d'Accès",
     colorClass: "text-sky-600 hover:bg-sky-600",
   },
   {
     id: "network",
     icon: NetworkSvg,
+    slug: "reseaux-informatiques",
     label: "Réseaux & Wi-Fi",
     colorClass: "text-sky-600 hover:bg-sky-600",
   },
   {
     id: "time",
     icon: FingerprintSvg,
+    slug: "pointage-et-gestion-du-temps",
     label: "Empreinte Digitale",
     colorClass: "text-sky-600 hover:bg-sky-600",
   },
   {
     id: "tv",
     icon: Tv,
+    slug: "distribution-tv-collective",
     label: "Distribution TV",
     colorClass: "text-sky-600 hover:bg-sky-600",
   },
@@ -458,17 +467,17 @@ export function DomticHero() {
                   {SIMPLE_SERVICES.map((service) => {
                     const Icon = service.icon;
                     return (
-                      <button
+                      <Link
+                        href={`/services/${service.slug}`}
+                        prefetch={false}
                         key={service.id}
-                        type="button"
-                        aria-label={service.label}
                         className={`group relative flex items-center justify-center aspect-square p-4 rounded-xl bg-white ${service.colorClass} hover:text-white shadow-md hover:shadow-xl transition-all duration-200 cursor-pointer`}
                       >
-                        <Icon className="w-11 h-11 transition-transform duration-200 group-hover:scale-110" />
+                        <Icon className="w-11 h-11 transition-transform duration-200 group-hover:scale-[109%]" />
                         <span className="pointer-events-none opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-200 absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 rounded-md bg-slate-900 text-white text-[11px] font-bold shadow-lg border border-white/15 z-20">
                           {service.label}
                         </span>
-                      </button>
+                      </Link>
                     );
                   })}
                 </div>

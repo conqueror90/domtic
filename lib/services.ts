@@ -23,7 +23,7 @@ export interface DomticService {
 export const DOMTIC_SERVICES: DomticService[] = [
   {
     num: 1,
-    slug: "videosurveillance",
+    slug: "video-surveillance",
     title: "Vidéosurveillance",
     smallDescription: "Protégez vos biens et surveillez-les en temps réel.",
     description:
