@@ -1,3 +1,5 @@
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "cn";
 import { ShieldCheck, ArrowRight, Flame, Wind, Tv } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -450,12 +452,15 @@ export function DomticHero() {
                   <span>Demander un devis gratuit</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
-                <button
-                  type="button"
-                  className="px-6 py-3.5 rounded bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-md text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer"
+                <Link
+                  href="/produits"
+                  className={cn(
+                    buttonVariants({ size: "xl", variant: "outline" }),
+                    "px-6 py-3.5 rounded bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-md text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer",
+                  )}
                 >
                   <span>Voir nos Équipements</span>
-                </button>
+                </Link>
               </div>
             </div>
 
