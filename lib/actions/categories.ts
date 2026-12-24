@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { toSlug } from "@/lib/utils/slug";
+import { requireAdmin } from "../admin";
 
 const CategorySchema = z.object({
   name: z.string().min(2, "Le nom est requis (min. 2 caractères)."),
@@ -19,6 +20,8 @@ export async function createCategory(
   _prevState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  await requireAdmin();
+
   const parsed = CategorySchema.safeParse({
     name: formData.get("name"),
     slug: formData.get("slug") || undefined,
@@ -55,6 +58,8 @@ export async function updateCategory(
   _prevState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  await requireAdmin();
+
   const parsed = CategorySchema.safeParse({
     name: formData.get("name"),
     slug: formData.get("slug") || undefined,
@@ -88,6 +93,8 @@ export async function updateCategory(
 }
 
 export async function deleteCategory(id: string): Promise<ActionState> {
+  await requireAdmin();
+
   const linkedProducts = await prisma.product.count({
     where: { categoryId: id },
   });

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { toSlug } from "@/lib/utils/slug";
 import type { ActionState } from "./categories";
+import { requireAdmin } from "../admin";
 
 const ProductSchema = z.object({
   sku: z.string().min(2, "Le SKU est requis."),
@@ -32,6 +33,8 @@ export async function createProduct(
   _prevState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  await requireAdmin();
+
   const parsed = ProductSchema.safeParse({
     sku: formData.get("sku"),
     name: formData.get("name"),
@@ -80,6 +83,8 @@ export async function updateProduct(
   _prevState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  await requireAdmin();
+
   const parsed = ProductSchema.safeParse({
     sku: formData.get("sku"),
     name: formData.get("name"),
@@ -125,6 +130,8 @@ export async function updateProduct(
 }
 
 export async function deleteProduct(id: string): Promise<ActionState> {
+  await requireAdmin();
+
   await prisma.product.delete({ where: { id } });
   revalidatePath("/admin/products");
   return null;

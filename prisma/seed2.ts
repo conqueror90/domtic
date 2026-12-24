@@ -1,7 +1,8 @@
 import "dotenv/config";
 import { PrismaClient } from "../app/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { auth } from "../lib/auth";
+import { hashPassword } from "better-auth/crypto";
+import { randomUUID } from "node:crypto";
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL!,
@@ -10,37 +11,57 @@ const adapter = new PrismaPg({
 const prisma = new PrismaClient({ adapter });
 
 async function seedAdmin() {
+  const name = process.env.ADMIN_NAME;
   const email = process.env.ADMIN_EMAIL;
   const password = process.env.ADMIN_PASSWORD;
-  const name = process.env.ADMIN_NAME ?? "Domtic Admin";
 
-  if (!email || !password) {
-    throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD are required.");
+  if (!name || !email || !password) {
+    throw new Error("Missing admin environment variables.");
   }
 
-  let user = await prisma.user.findUnique({
-    where: { email },
+  if (password.length < 12) {
+    throw new Error("Admin password must be at least 12 characters.");
+  }
+
+  const normalizedEmail = email.toLowerCase().trim();
+
+  // Create or retrieve the administrator
+  const user = await prisma.user.upsert({
+    where: { email: normalizedEmail },
+    update: {},
+    create: {
+      id: randomUUID(),
+      name,
+      email: normalizedEmail,
+      emailVerified: true,
+    },
   });
 
-  if (!user) {
-    await auth.api.signUpEmail({
-      body: {
-        name,
-        email,
-        password,
+  // Check whether a credential account already exists
+  const existingAccount = await prisma.account.findFirst({
+    where: {
+      userId: user.id,
+      providerId: "credential",
+    },
+  });
+
+  if (!existingAccount) {
+    const hashedPassword = await hashPassword(password);
+
+    await prisma.account.create({
+      data: {
+        id: randomUUID(),
+        accountId: user.id,
+        providerId: "credential",
+        userId: user.id,
+        password: hashedPassword,
       },
     });
-
-    user = await prisma.user.findUnique({
-      where: { email },
-    });
   }
 
-  if (!user) {
-    throw new Error("Failed to create admin user.");
-  }
-
-  console.log(`Admin account ready: ${email}`);
+  console.log("Admin account ready.");
+  console.log("Admin ID:", user.id);
+  console.log("Admin email:", user.email);
 }
 
 async function main() {

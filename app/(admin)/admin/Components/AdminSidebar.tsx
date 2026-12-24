@@ -14,6 +14,7 @@ import {
   HardDriveUpload,
   FileBadge,
 } from "lucide-react";
+import { LogoutButton } from "./LogoutButton";
 
 interface AdminSidebarProps {
   counts: {
@@ -118,12 +119,13 @@ export function AdminSidebar({ counts }: AdminSidebarProps) {
               </Link>
             );
           })}
+          <LogoutButton />
         </nav>
       </div>
 
       <div className="p-4 border-t border-slate-200 text-xs text-slate-500">
         <div className="font-bold text-slate-800">Espace Administrateur</div>
-        <div className="text-[11px] mt-0.5">PostgreSQL</div>
+        <div className="text-[11px] mt-0.5">Domtic.dz</div>
       </div>
     </div>
   );

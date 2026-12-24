@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { toSlug } from "@/lib/utils/slug";
 import { parseCsv } from "../utils/csx";
+import { requireAdmin } from "../admin";
 
 export type ImportResult = {
   ok: boolean;
@@ -23,6 +24,8 @@ function parseBool(value?: string, fallback = true): boolean {
 export async function importCategoriesCsv(
   formData: FormData,
 ): Promise<ImportResult> {
+  await requireAdmin();
+
   const file = formData.get("file");
   if (!(file instanceof File)) {
     return { ok: false, error: "Aucun fichier CSV sélectionné." };
@@ -70,6 +73,8 @@ export async function importCategoriesCsv(
 export async function importProductsCsv(
   formData: FormData,
 ): Promise<ImportResult> {
+  await requireAdmin();
+
   const file = formData.get("file");
   if (!(file instanceof File)) {
     return { ok: false, error: "Aucun fichier CSV sélectionné." };
@@ -167,6 +172,8 @@ export async function importProductsCsv(
 export async function importBrandsCsv(
   formData: FormData,
 ): Promise<ImportResult> {
+  await requireAdmin();
+
   const file = formData.get("file");
   if (!(file instanceof File)) {
     return { ok: false, error: "Aucun fichier CSV sélectionné." };

@@ -394,7 +394,7 @@ const SIMPLE_SERVICES = [
 
 export function DomticHero() {
   return (
-    <div className="bg-slate-950 text-white flex flex-col">
+    <div className="bg-slate-900 text-white flex flex-col">
       {/* =================================================================== */}
       {/* HERO : FULL-BLEED BUILDINGS + OVERLAY NOIR DÉGRADÉ                  */}
       {/* =================================================================== */}

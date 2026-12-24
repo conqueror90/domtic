@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import "@/app/globals.css";
 import { prisma } from "@/lib/prisma";
 import { AdminSidebar } from "./Components/AdminSidebar";
+import { requireAdmin } from "@/lib/admin";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta-sans",
@@ -20,6 +21,8 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: LayoutProps<"/">) {
+  await requireAdmin();
+
   const [categories, brands, products] = await Promise.all([
     prisma.category.count(),
     prisma.brand.count(),

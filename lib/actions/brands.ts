@@ -6,6 +6,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { toSlug } from "@/lib/utils/slug";
 import type { ActionState } from "./categories";
+import { requireAdmin } from "../admin";
 
 const BrandSchema = z.object({
   name: z.string().min(2, "Le nom est requis (min. 2 caractères)."),
@@ -19,6 +20,8 @@ export async function createBrand(
   _prevState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  await requireAdmin();
+
   const parsed = BrandSchema.safeParse({
     name: formData.get("name"),
     slug: formData.get("slug") || undefined,
@@ -57,6 +60,8 @@ export async function updateBrand(
   _prevState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  await requireAdmin();
+
   const parsed = BrandSchema.safeParse({
     name: formData.get("name"),
     slug: formData.get("slug") || undefined,
@@ -92,6 +97,8 @@ export async function updateBrand(
 }
 
 export async function deleteBrand(id: string): Promise<ActionState> {
+  await requireAdmin();
+
   const linkedProducts = await prisma.product.count({
     where: { brandId: id },
   });
