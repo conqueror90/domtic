@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
   ShieldCheck,
   CheckCircle2,
@@ -138,6 +138,40 @@ export function ProductDetailPage({
   const [activeTab, setActiveTab] = useState<"specs" | "box" | "faq">("specs");
   const [toast, setToast] = useState<string | null>(null);
 
+  // États des skeleton loaders internes
+  const [isUpdatingQuote, setIsUpdatingQuote] = useState(false);
+  const [isTabLoading, setIsTabLoading] = useState(false);
+
+  const quoteTimerRef = useRef<number | null>(null);
+  const tabTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (quoteTimerRef.current) window.clearTimeout(quoteTimerRef.current);
+      if (tabTimerRef.current) window.clearTimeout(tabTimerRef.current);
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const triggerQuoteSkeleton = (fn: () => void) => {
+    fn();
+    setIsUpdatingQuote(true);
+    if (quoteTimerRef.current) window.clearTimeout(quoteTimerRef.current);
+    quoteTimerRef.current = window.setTimeout(() => {
+      setIsUpdatingQuote(false);
+    }, 220);
+  };
+
+  const handleTabChange = (tab: "specs" | "box" | "faq") => {
+    setActiveTab(tab);
+    setIsTabLoading(true);
+    if (tabTimerRef.current) window.clearTimeout(tabTimerRef.current);
+    tabTimerRef.current = window.setTimeout(() => {
+      setIsTabLoading(false);
+    }, 200);
+  };
+
   const images =
     product.images && product.images.length > 0
       ? product.images
@@ -146,7 +180,7 @@ export function ProductDetailPage({
   const categoryLabel = product.category?.name || "Catalogue Domtic";
 
   const technicalRows = useMemo(() => {
-    const baseRows = [
+    return [
       { label: "Référence (SKU)", value: product.sku },
       { label: "Marque", value: product.brand },
       { label: "Catégorie", value: categoryLabel },
@@ -160,15 +194,16 @@ export function ProductDetailPage({
       },
       { label: "Garantie", value: "2 ans Domtic & constructeur" },
     ];
-    return baseRows;
   }, [product, categoryLabel]);
 
   const notify = (msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast(null), 2800);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+    }, 2800);
   };
 
-  // Calcul dynamique du montant estimé pour le devis
   const estimatedTotal = useMemo(() => {
     const packObj =
       PACK_OPTIONS.find((p) => p.id === selectedPack) || PACK_OPTIONS[0];
@@ -322,7 +357,9 @@ export function ProductDetailPage({
                       <button
                         key={color.id}
                         type="button"
-                        onClick={() => setSelectedColor(color.id)}
+                        onClick={() =>
+                          triggerQuoteSkeleton(() => setSelectedColor(color.id))
+                        }
                         className={`px-4 py-2.5 rounded border text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer ${
                           active
                             ? "bg-[#008BBB]/10 border-[#008BBB] text-[#008BBB]"
@@ -355,7 +392,9 @@ export function ProductDetailPage({
                       <button
                         key={pack.id}
                         type="button"
-                        onClick={() => setSelectedPack(pack.id)}
+                        onClick={() =>
+                          triggerQuoteSkeleton(() => setSelectedPack(pack.id))
+                        }
                         className={`w-full text-left p-3.5 rounded border transition-colors flex items-center justify-between gap-3 cursor-pointer ${
                           active
                             ? "bg-[#008BBB]/10 border-[#008BBB]"
@@ -397,7 +436,9 @@ export function ProductDetailPage({
                       <button
                         key={opt.id}
                         type="button"
-                        onClick={() => setSelectedInstall(opt.id)}
+                        onClick={() =>
+                          triggerQuoteSkeleton(() => setSelectedInstall(opt.id))
+                        }
                         className={`w-full text-left px-3.5 py-2.5 rounded border transition-colors flex items-center justify-between text-xs font-bold cursor-pointer ${
                           active
                             ? "bg-[#008BBB]/10 border-[#008BBB] text-[#008BBB]"
@@ -419,24 +460,35 @@ export function ProductDetailPage({
               {/* RÉCAPITULATIF ESTIMÉ + QUANTITÉ + BOUTON DEVIS */}
               <div className="pt-4 border-t border-slate-200 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-50 p-4 rounded border border-slate-200">
-                  <div>
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      Estimation totale pour le devis
+                  {isUpdatingQuote ? (
+                    <div className="space-y-2 animate-pulse">
+                      <div className="h-3 w-36 bg-slate-200 rounded" />
+                      <div className="h-8 w-44 bg-slate-200 rounded" />
                     </div>
-                    <div className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-                      {estimatedTotal.toLocaleString("fr-DZ")}{" "}
-                      <span className="text-sm font-bold text-slate-500">
-                        DA TTC
-                      </span>
+                  ) : (
+                    <div>
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        Estimation totale pour le devis
+                      </div>
+                      <div className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                        {estimatedTotal.toLocaleString("fr-DZ")}{" "}
+                        <span className="text-sm font-bold text-slate-500">
+                          DA TTC
+                        </span>
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   {/* Sélecteur de quantité */}
                   <div className="flex items-center border border-slate-300 rounded bg-white">
                     <button
                       type="button"
                       aria-label="Diminuer la quantité"
-                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      onClick={() =>
+                        triggerQuoteSkeleton(() =>
+                          setQuantity((q) => Math.max(1, q - 1)),
+                        )
+                      }
                       className="p-2.5 text-slate-600 hover:text-[#008BBB] cursor-pointer"
                     >
                       <Minus className="w-4 h-4" />
@@ -447,7 +499,9 @@ export function ProductDetailPage({
                     <button
                       type="button"
                       aria-label="Augmenter la quantité"
-                      onClick={() => setQuantity((q) => q + 1)}
+                      onClick={() =>
+                        triggerQuoteSkeleton(() => setQuantity((q) => q + 1))
+                      }
                       className="p-2.5 text-slate-600 hover:text-[#008BBB] cursor-pointer"
                     >
                       <Plus className="w-4 h-4" />
@@ -502,7 +556,7 @@ export function ProductDetailPage({
                   role="tab"
                   aria-selected={active}
                   onClick={() =>
-                    setActiveTab(tab.id as "specs" | "box" | "faq")
+                    handleTabChange(tab.id as "specs" | "box" | "faq")
                   }
                   className={`px-6 py-4 text-xs sm:text-sm font-bold inline-flex items-center gap-2 border-b-2 transition-colors cursor-pointer ${
                     active
@@ -518,69 +572,83 @@ export function ProductDetailPage({
           </div>
 
           <div className="p-6 sm:p-8">
-            {activeTab === "specs" && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {technicalRows.map((spec) => (
-                  <div
-                    key={spec.label}
-                    className="flex items-center justify-between p-3.5 rounded bg-slate-50 border border-slate-200 text-xs"
-                  >
-                    <span className="font-bold text-slate-500">
-                      {spec.label}
-                    </span>
-                    <span className="font-extrabold text-slate-900">
-                      {spec.value}
-                    </span>
+            {isTabLoading ? (
+              <div
+                aria-busy="true"
+                className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-pulse"
+              >
+                <div className="h-12 bg-slate-100 rounded border border-slate-200" />
+                <div className="h-12 bg-slate-100 rounded border border-slate-200" />
+                <div className="h-12 bg-slate-100 rounded border border-slate-200" />
+                <div className="h-12 bg-slate-100 rounded border border-slate-200" />
+              </div>
+            ) : (
+              <>
+                {activeTab === "specs" && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {technicalRows.map((spec) => (
+                      <div
+                        key={spec.label}
+                        className="flex items-center justify-between p-3.5 rounded bg-slate-50 border border-slate-200 text-xs"
+                      >
+                        <span className="font-bold text-slate-500">
+                          {spec.label}
+                        </span>
+                        <span className="font-extrabold text-slate-900">
+                          {spec.value}
+                        </span>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            )}
+                )}
 
-            {activeTab === "box" && (
-              <ul className="space-y-2.5 max-w-2xl">
-                {(product.specs.length > 0
-                  ? [
-                      `1x ${product.name} (${product.brand})`,
-                      ...product.specs,
-                      "Kit de fixation, documentation & garantie Domtic",
-                    ]
-                  : [
-                      `1x ${product.name} (${product.brand})`,
-                      "Accessoires d'origine et notice d'installation",
-                    ]
-                ).map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-center gap-3 p-3 rounded bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800"
-                  >
-                    <Layers className="w-4 h-4 text-[#008BBB] shrink-0" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+                {activeTab === "box" && (
+                  <ul className="space-y-2.5 max-w-2xl">
+                    {(product.specs.length > 0
+                      ? [
+                          `1x ${product.name} (${product.brand})`,
+                          ...product.specs,
+                          "Kit de fixation, documentation & garantie Domtic",
+                        ]
+                      : [
+                          `1x ${product.name} (${product.brand})`,
+                          "Accessoires d'origine et notice d'installation",
+                        ]
+                    ).map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-center gap-3 p-3 rounded bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800"
+                      >
+                        <Layers className="w-4 h-4 text-[#008BBB] shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
-            {activeTab === "faq" && (
-              <div className="space-y-4 max-w-3xl text-sm">
-                <div>
-                  <h4 className="font-extrabold text-slate-900 mb-1">
-                    La livraison et l’installation sont-elles disponibles ?
-                  </h4>
-                  <p className="text-slate-600 text-xs leading-relaxed">
-                    Oui, nous livrons dans les 58 wilayas et nos techniciens
-                    assurent la pose et le paramétrage sur site.
-                  </p>
-                </div>
-                <div>
-                  <h4 className="font-extrabold text-slate-900 mb-1">
-                    Quelle est la garantie sur ce produit ?
-                  </h4>
-                  <p className="text-slate-600 text-xs leading-relaxed">
-                    Tous nos équipements {product.brand} bénéficient d’une
-                    garantie de 2 ans avec support technique et SAV Domtic.
-                  </p>
-                </div>
-              </div>
+                {activeTab === "faq" && (
+                  <div className="space-y-4 max-w-3xl text-sm">
+                    <div>
+                      <h4 className="font-extrabold text-slate-900 mb-1">
+                        La livraison et l’installation sont-elles disponibles ?
+                      </h4>
+                      <p className="text-slate-600 text-xs leading-relaxed">
+                        Oui, nous livrons dans les 58 wilayas et nos techniciens
+                        assurent la pose et le paramétrage sur site.
+                      </p>
+                    </div>
+                    <div>
+                      <h4 className="font-extrabold text-slate-900 mb-1">
+                        Quelle est la garantie sur ce produit ?
+                      </h4>
+                      <p className="text-slate-600 text-xs leading-relaxed">
+                        Tous nos équipements {product.brand} bénéficient d’une
+                        garantie de 2 ans avec support technique et SAV Domtic.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
