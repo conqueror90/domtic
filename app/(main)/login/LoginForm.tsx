@@ -78,7 +78,7 @@ const LoginForm = ({
               src={logo.src}
               alt={logo.alt}
               title={logo.title}
-              className="h-24 w-auto dark:invert"
+              className="h-24 w-auto"
               width={474}
               height={237}
               preload

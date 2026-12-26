@@ -21,7 +21,7 @@ export function LogoutButton() {
         throw new Error("Logout failed");
       }
 
-      router.replace("/login");
+      router.replace("/");
       router.refresh();
     } catch {
       setLoading(false);
@@ -30,10 +30,10 @@ export function LogoutButton() {
 
   return (
     <Button
-      variant="ghost"
+      variant="link"
       onClick={handleLogout}
       disabled={loading}
-      className="gap-2"
+      className="gap-2.5 px-3.5 py-2.5 shadow-none"
     >
       {loading ? (
         <Loader2 className="h-4 w-4 animate-spin" />

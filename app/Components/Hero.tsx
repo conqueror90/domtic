@@ -406,6 +406,7 @@ export function DomticHero() {
           className="absolute inset-0 w-full h-full object-cover object-center scale-105"
           width={1920}
           height={1080}
+          preload
         />
 
         {/* Overlay noir dégradé */}

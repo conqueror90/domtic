@@ -54,7 +54,7 @@ export function AdminSidebar({ counts }: AdminSidebarProps) {
       count: counts.products,
     },
     { href: "/admin/uploads", label: "Uploads", icon: HardDriveUpload },
-    { href: "/", label: "Le Site", icon: FileBadge },
+    { href: "/", label: "Votre Site", icon: FileBadge },
   ];
 
   const isActive = (href: string, exact?: boolean) =>
