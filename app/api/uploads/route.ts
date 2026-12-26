@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { mkdir, readdir, stat, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+import { requireAdminApi } from "@/lib/admin";
 
 export const runtime = "nodejs";
 
@@ -35,6 +36,10 @@ function safeFilePath(folder: string, filename: string): string {
 }
 
 export async function GET(req: NextRequest) {
+  const { response } = await requireAdminApi();
+
+  if (response) return response;
+
   const folder = resolveFolder(req.nextUrl.searchParams.get("folder"));
   const dirPath = path.join(UPLOAD_ROOT, folder);
 
@@ -69,6 +74,10 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const { response } = await requireAdminApi();
+
+  if (response) return response;
+
   const formData = await req.formData();
   const folder = resolveFolder(formData.get("folder")?.toString());
   const file = formData.get("file");
@@ -114,6 +123,10 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  const { response } = await requireAdminApi();
+
+  if (response) return response;
+
   const folder = resolveFolder(req.nextUrl.searchParams.get("folder"));
   const name = req.nextUrl.searchParams.get("name") || "";
 
