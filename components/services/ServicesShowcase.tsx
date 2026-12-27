@@ -47,24 +47,22 @@ export default function ServicesShowcase() {
 
   return (
     <section className="w-full bg-white border-b border-b-slate-200">
-      <Container>
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="relative bg-white border-b border-slate-200">
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] bg-[size:40px_40px] opacity-35"
-            />
-            <div className="relative z-10 py-8">
-              <Breadcrumbs labels={{ services: "Nos Services" }} />
+      <div className="relative bg-white border-b border-slate-200">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] bg-[size:40px_40px] opacity-35"
+        />
+        <Container className="relative z-10 py-8">
+          <Breadcrumbs labels={{ services: "Nos Services" }} />
 
-              <PageHeading
-                title="Nos Services &"
-                highlightedText="Solutions"
-                description="De l'étude à la maintenance — intégration de systèmes de sécurité, réseaux informatiques et infrastructures sur mesure."
-              />
-            </div>
-          </div>
-          {/*<SectionHeader
+          <PageHeading
+            title="Nos Services &"
+            highlightedText="Solutions"
+            description="De l'étude à la maintenance — intégration de systèmes de sécurité, réseaux informatiques et infrastructures sur mesure."
+          />
+        </Container>
+      </div>
+      {/*<SectionHeader
             badge="Nos Services"
             title="Des solutions de sécurité et d'infrastructure en"
             highlightedText="8 domaines"
@@ -72,8 +70,8 @@ export default function ServicesShowcase() {
             linkHref="/devis"
             linkLabel="Demander un devis"
           />*/}
-        </div>
 
+      <Container>
         <div className="w-full pt-4 pb-14 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start">
           <div className="w-full min-w-0 lg:col-span-4 space-y-2.5">
             {DOMTIC_SERVICES.map((service) => (
