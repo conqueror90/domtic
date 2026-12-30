@@ -401,7 +401,7 @@ export function DomticHero() {
       <section className="relative min-h-[82vh] flex items-center overflow-hidden border-b border-white/10">
         {/* Image de fond : Immeubles modernes */}
         <Image
-          src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=85"
+          src="/assets/hero4.jpg"
           alt="Immeubles modernes et infrastructures sécurisées par Domtic"
           className="absolute inset-0 w-full h-full object-cover object-center scale-105"
           width={1920}
