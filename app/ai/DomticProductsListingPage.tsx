@@ -36,6 +36,13 @@ export interface DomticBrandRef {
   logoUrl?: string | null;
 }
 
+export interface DomticSubCategoryRef {
+  id: string;
+  name: string;
+  slug: string;
+  categoryId?: string;
+}
+
 export interface DomticProduct {
   id: string;
   sku: string;
@@ -44,6 +51,8 @@ export interface DomticProduct {
   category?: ProductCategoryId | { id: string; name: string; slug: string };
   categoryId?: string;
   categoryLabel?: string;
+  subCategory?: DomticSubCategoryRef | null;
+  subCategoryId?: string | null;
   brand: string | DomticBrandRef;
   brandId?: string;
   priceDzd: number;
@@ -63,6 +72,15 @@ export interface DomticCategoryProp {
   _count?: { products: number };
 }
 
+export interface DomticSubCategoryProp {
+  id: string;
+  name: string;
+  slug: string;
+  categoryId: string;
+  category?: { id: string; name: string; slug: string };
+  _count?: { products: number };
+}
+
 export interface DomticBrandProp {
   id: string;
   name: string;
@@ -75,6 +93,7 @@ export interface DomticBrandProp {
 
 export interface DomticProductsListingPageProps {
   initialCategories?: DomticCategoryProp[];
+  initialSubCategories?: DomticSubCategoryProp[];
   initialBrands?: DomticBrandProp[];
   initialProducts?: DomticProduct[];
 }
@@ -114,6 +133,14 @@ function getProductCategoryLabel(product: DomticProduct): string {
     return product.category.name;
   }
   return "";
+}
+
+function getProductSubCategorySlug(product: DomticProduct): string {
+  return product.subCategory?.slug || "";
+}
+
+function getProductSubCategoryLabel(product: DomticProduct): string {
+  return product.subCategory?.name || "";
 }
 
 // Helpers to normalize product brand
@@ -193,6 +220,7 @@ function ProductCardSkeleton() {
 
 export function DomticProductsListingPage({
   initialCategories,
+  initialSubCategories,
   initialBrands,
   initialProducts,
 }: DomticProductsListingPageProps) {
@@ -219,6 +247,49 @@ export function DomticProductsListingPage({
     () => initialProducts ?? [],
     [initialProducts],
   );
+
+  const subCategoriesSource = useMemo(() => {
+    if (initialSubCategories && initialSubCategories.length > 0) {
+      return initialSubCategories.map((sub) => ({
+        id: sub.id,
+        slug: sub.slug,
+        name: sub.name,
+        categoryId: sub.categoryId,
+        categorySlug: sub.category?.slug,
+        count: sub._count?.products,
+      }));
+    }
+
+    const map = new Map<
+      string,
+      {
+        id: string;
+        slug: string;
+        name: string;
+        categoryId: string;
+        categorySlug?: string;
+        count: number;
+      }
+    >();
+    for (const product of productsSource) {
+      const sub = product.subCategory;
+      if (!sub?.slug || !sub?.name) continue;
+      const existing = map.get(sub.slug);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(sub.slug, {
+          id: sub.id,
+          slug: sub.slug,
+          name: sub.name,
+          categoryId: sub.categoryId || getProductCategoryKey(product),
+          categorySlug: getProductCategorySlug(product),
+          count: 1,
+        });
+      }
+    }
+    return Array.from(map.values());
+  }, [initialSubCategories, productsSource]);
 
   const brandsSource = useMemo(() => {
     if (initialBrands && initialBrands.length > 0) {
@@ -274,6 +345,10 @@ export function DomticProductsListingPage({
   const searchQuery = searchParams.get("q") ?? "";
   const selectedCategories = useMemo(
     () => (searchParams.get("category") ?? "").split(",").filter(Boolean),
+    [searchParams],
+  );
+  const selectedSubCategories = useMemo(
+    () => (searchParams.get("subCategory") ?? "").split(",").filter(Boolean),
     [searchParams],
   );
   const selectedBrands = useMemo(
@@ -358,13 +433,43 @@ export function DomticProductsListingPage({
     return () => clearTimeout(timer);
   }, [paramsKey]);
 
-  // Bascule catégorie (via slug dans l'URL)
-  const toggleCategory = (catSlug: string) => {
-    const next = selectedCategories.includes(catSlug)
+  // Bascule catégorie (via slug dans l'URL) et retire les sous-catégories orphelines
+  const toggleCategory = (catId: string, catSlug: string) => {
+    const isRemoving = selectedCategories.includes(catSlug);
+    const nextCategories = isRemoving
       ? selectedCategories.filter((c) => c !== catSlug)
       : [...selectedCategories, catSlug];
+
+    const allowedCategoryIds = new Set(
+      categoriesSource
+        .filter((c) => nextCategories.includes(c.slug))
+        .map((c) => c.id),
+    );
+    const nextSubCategories =
+      nextCategories.length === 0
+        ? selectedSubCategories
+        : selectedSubCategories.filter((subSlug) => {
+            const sub = subCategoriesSource.find((s) => s.slug === subSlug);
+            return sub ? allowedCategoryIds.has(sub.categoryId) : false;
+          });
+
     updateUrlParams(
-      { category: next.length > 0 ? next.join(",") : null },
+      {
+        category: nextCategories.length > 0 ? nextCategories.join(",") : null,
+        subCategory:
+          nextSubCategories.length > 0 ? nextSubCategories.join(",") : null,
+      },
+      true,
+    );
+  };
+
+  // Bascule sous-catégorie (via slug dans l'URL)
+  const toggleSubCategory = (subSlug: string) => {
+    const next = selectedSubCategories.includes(subSlug)
+      ? selectedSubCategories.filter((s) => s !== subSlug)
+      : [...selectedSubCategories, subSlug];
+    updateUrlParams(
+      { subCategory: next.length > 0 ? next.join(",") : null },
       true,
     );
   };
@@ -391,12 +496,15 @@ export function DomticProductsListingPage({
     const list = productsSource.filter((product) => {
       const brandName = getProductBrandName(product);
       const brandSlug = getProductBrandSlug(product);
+      const subSlug = getProductSubCategorySlug(product);
+      const subName = getProductSubCategoryLabel(product);
 
       if (
         searchQuery.trim() &&
         !product.name.toLowerCase().includes(searchQuery.toLowerCase()) &&
         !product.sku.toLowerCase().includes(searchQuery.toLowerCase()) &&
-        !brandName.toLowerCase().includes(searchQuery.toLowerCase())
+        !brandName.toLowerCase().includes(searchQuery.toLowerCase()) &&
+        !subName.toLowerCase().includes(searchQuery.toLowerCase())
       ) {
         return false;
       }
@@ -404,6 +512,13 @@ export function DomticProductsListingPage({
       if (
         selectedCategories.length > 0 &&
         !selectedCategories.includes(getProductCategorySlug(product))
+      ) {
+        return false;
+      }
+
+      if (
+        selectedSubCategories.length > 0 &&
+        (!subSlug || !selectedSubCategories.includes(subSlug))
       ) {
         return false;
       }
@@ -434,6 +549,7 @@ export function DomticProductsListingPage({
     productsSource,
     searchQuery,
     selectedCategories,
+    selectedSubCategories,
     selectedBrands,
     selectedPriceRange,
     onlyInStock,
@@ -477,6 +593,7 @@ export function DomticProductsListingPage({
 
   const activeFiltersCount =
     selectedCategories.length +
+    selectedSubCategories.length +
     selectedBrands.length +
     (selectedPriceRange !== "all" ? 1 : 0) +
     (onlyInStock ? 1 : 0);
@@ -500,10 +617,10 @@ export function DomticProductsListingPage({
         )}
       </div>
 
-      {/* 1. Catégories */}
+      {/* 1. Catégories & Sous-catégories */}
       <div>
         <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">
-          Catégories
+          Catégories &amp; Sous-catégories
         </h3>
         <div className="space-y-1.5">
           {categoriesSource.map((cat) => {
@@ -516,38 +633,91 @@ export function DomticProductsListingPage({
                   getProductCategorySlug(p) === cat.slug ||
                   getProductCategoryKey(p) === cat.id,
               ).length;
+            const childSubs = subCategoriesSource.filter(
+              (sub) =>
+                sub.categoryId === cat.id || sub.categorySlug === cat.slug,
+            );
+
             return (
-              <label
-                key={cat.id}
-                className={`flex items-center justify-between p-2.5 rounded border cursor-pointer transition-colors ${
-                  checked
-                    ? "bg-[#008BBB]/10 border-[#008BBB] text-[#008BBB]"
-                    : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => toggleCategory(cat.slug)}
-                    className="sr-only"
-                  />
-                  <span
-                    className={`w-4 h-4 rounded flex items-center justify-center border ${
-                      checked
-                        ? "bg-[#008BBB] border-[#008BBB] text-white"
-                        : "border-slate-300 bg-white"
-                    }`}
-                  >
-                    {checked && <Check className="w-3 h-3" />}
+              <div key={cat.id} className="space-y-1">
+                <label
+                  className={`flex items-center justify-between p-2.5 rounded border cursor-pointer transition-colors ${
+                    checked
+                      ? "bg-[#008BBB]/10 border-[#008BBB] text-[#008BBB]"
+                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleCategory(cat.id, cat.slug)}
+                      className="sr-only"
+                    />
+                    <span
+                      className={`w-4 h-4 rounded flex items-center justify-center border ${
+                        checked
+                          ? "bg-[#008BBB] border-[#008BBB] text-white"
+                          : "border-slate-300 bg-white"
+                      }`}
+                    >
+                      {checked && <Check className="w-3 h-3" />}
+                    </span>
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="text-xs font-bold">{cat.label}</span>
+                  </div>
+                  <span className="text-[11px] font-bold text-slate-400">
+                    {count}
                   </span>
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span className="text-xs font-bold">{cat.label}</span>
-                </div>
-                <span className="text-[11px] font-bold text-slate-400">
-                  {count}
-                </span>
-              </label>
+                </label>
+
+                {childSubs.length > 0 && (
+                  <div className="pl-5 space-y-1">
+                    {childSubs.map((sub) => {
+                      const subChecked = selectedSubCategories.includes(
+                        sub.slug,
+                      );
+                      const subCount =
+                        sub.count ??
+                        productsSource.filter(
+                          (p) => getProductSubCategorySlug(p) === sub.slug,
+                        ).length;
+                      return (
+                        <label
+                          key={sub.id}
+                          className={`flex items-center justify-between px-2.5 py-1.5 rounded border text-xs cursor-pointer transition-colors ${
+                            subChecked
+                              ? "bg-[#008BBB]/10 border-[#008BBB]/60 text-[#008BBB] font-bold"
+                              : "bg-slate-50/70 border-slate-200/80 text-slate-600 hover:bg-slate-100"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <input
+                              type="checkbox"
+                              checked={subChecked}
+                              onChange={() => toggleSubCategory(sub.slug)}
+                              className="sr-only"
+                            />
+                            <span
+                              className={`w-3.5 h-3.5 rounded flex items-center justify-center border shrink-0 ${
+                                subChecked
+                                  ? "bg-[#008BBB] border-[#008BBB] text-white"
+                                  : "border-slate-300 bg-white"
+                              }`}
+                            >
+                              {subChecked && <Check className="w-2.5 h-2.5" />}
+                            </span>
+                            <span className="truncate">{sub.name}</span>
+                          </div>
+                          <span className="text-[10px] font-bold text-slate-400 ml-2">
+                            {subCount}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
@@ -1036,6 +1206,9 @@ export function DomticProductsListingPage({
                 <span className="text-[#008BBB]">
                   {getProductBrandName(quickViewProduct)} •{" "}
                   {getProductCategoryLabel(quickViewProduct)}
+                  {getProductSubCategoryLabel(quickViewProduct)
+                    ? ` / ${getProductSubCategoryLabel(quickViewProduct)}`
+                    : ""}
                 </span>
                 <span className="text-slate-400">
                   Réf. {quickViewProduct.sku}

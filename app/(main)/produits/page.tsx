@@ -21,11 +21,19 @@ async function getCatalogData() {
   /*"use cache";
   cacheTag("catalog");*/
 
-  const [categories, brands, products] = await Promise.all([
+  const [categories, subCategories, brands, products] = await Promise.all([
     prisma.category.findMany({
       where: { active: true },
       orderBy: { name: "asc" },
       include: {
+        _count: { select: { products: true } },
+      },
+    }),
+    prisma.subCategory.findMany({
+      where: { active: true },
+      orderBy: { name: "asc" },
+      include: {
+        category: { select: { id: true, name: true, slug: true } },
         _count: { select: { products: true } },
       },
     }),
@@ -39,6 +47,7 @@ async function getCatalogData() {
     prisma.product.findMany({
       include: {
         category: true,
+        subCategory: true,
         brand: true,
       },
       orderBy: { createdAt: "desc" },
@@ -52,18 +61,20 @@ async function getCatalogData() {
     specs: Array.isArray(product.specs) ? (product.specs as string[]) : [],
   }));
 
-  return { categories, brands, products: normalizedProducts };
+  return { categories, subCategories, brands, products: normalizedProducts };
 }
 
 // ============================================================================
 // LOADER ASYNCHRONE ENVELOPPÉ DANS <Suspense>
 // ============================================================================
 async function ProductsCatalogLoader() {
-  const { categories, brands, products } = await getCatalogData();
+  const { categories, subCategories, brands, products } =
+    await getCatalogData();
 
   return (
     <DomticProductsListingPage
       initialCategories={categories}
+      initialSubCategories={subCategories}
       initialBrands={brands}
       initialProducts={products}
     />
