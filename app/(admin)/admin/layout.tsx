@@ -23,8 +23,9 @@ export const dynamic = "force-dynamic";
 export default async function AdminLayout({ children }: LayoutProps<"/">) {
   await requireAdmin();
 
-  const [categories, brands, products] = await Promise.all([
+  const [categories, subCategories, brands, products] = await Promise.all([
     prisma.category.count(),
+    prisma.subCategory.count(),
     prisma.brand.count(),
     prisma.product.count(),
   ]);
@@ -35,7 +36,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/">) {
       className={`${plusJakartaSans.variable} h-full antialiased`}
     >
       <body className="min-h-screen bg-slate-50 text-slate-900 flex">
-        <AdminSidebar counts={{ categories, brands, products }} />
+        <AdminSidebar
+          counts={{ categories, subCategories, brands, products }}
+        />
         <div className="flex-1 flex flex-col min-w-0">{children}</div>
       </body>
     </html>

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   FolderTree,
+  GitBranch,
   Award,
   Package,
   Layers,
@@ -19,6 +20,7 @@ import { LogoutButton } from "./LogoutButton";
 interface AdminSidebarProps {
   counts: {
     categories: number;
+    subCategories: number;
     brands: number;
     products: number;
   };
@@ -40,6 +42,12 @@ export function AdminSidebar({ counts }: AdminSidebarProps) {
       label: "Catégories",
       icon: FolderTree,
       count: counts.categories,
+    },
+    {
+      href: "/admin/subcategories",
+      label: "Sous-catégories",
+      icon: GitBranch,
+      count: counts.subCategories,
     },
     {
       href: "/admin/brands",

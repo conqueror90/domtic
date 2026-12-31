@@ -70,6 +70,81 @@ export async function importCategoriesCsv(
   return { ok: true, imported, skipped };
 }
 
+export async function importSubCategoriesCsv(
+  formData: FormData,
+): Promise<ImportResult> {
+  await requireAdmin();
+
+  const file = formData.get("file");
+  if (!(file instanceof File)) {
+    return { ok: false, error: "Aucun fichier CSV sélectionné." };
+  }
+
+  const rows = parseCsv(await file.text());
+  if (rows.length === 0) {
+    return { ok: false, error: "Le fichier CSV est vide ou invalide." };
+  }
+
+  let imported = 0;
+  let skipped = 0;
+
+  for (const row of rows) {
+    const name = row.name?.trim();
+    const categoryRef = (
+      row.categoryslug ||
+      row.category ||
+      row.categoryid ||
+      ""
+    ).trim();
+
+    if (!name || !categoryRef) {
+      skipped++;
+      continue;
+    }
+
+    const category = await prisma.category.findFirst({
+      where: {
+        OR: [
+          { id: categoryRef },
+          { slug: toSlug(categoryRef) },
+          { name: { equals: categoryRef, mode: "insensitive" } },
+        ],
+      },
+      select: { id: true },
+    });
+
+    if (!category) {
+      skipped++;
+      continue;
+    }
+
+    const slug = row.slug?.trim() ? toSlug(row.slug.trim()) : toSlug(name);
+
+    await prisma.subCategory.upsert({
+      where: { slug },
+      update: {
+        name,
+        description: row.description?.trim() || null,
+        categoryId: category.id,
+        active: parseBool(row.active, true),
+      },
+      create: {
+        name,
+        slug,
+        description: row.description?.trim() || null,
+        categoryId: category.id,
+        active: parseBool(row.active, true),
+      },
+    });
+    imported++;
+  }
+
+  revalidatePath("/admin/subcategories");
+  revalidatePath("/admin/categories");
+  revalidatePath("/admin/products");
+  return { ok: true, imported, skipped };
+}
+
 export async function importProductsCsv(
   formData: FormData,
 ): Promise<ImportResult> {
@@ -132,12 +207,36 @@ export async function importProductsCsv(
       create: { name: brandName, slug: brandSlug, active: true },
     });
 
+    const subCategoryRef = (
+      row.subcategoryslug ||
+      row.subcategory ||
+      row.subcategoryid ||
+      ""
+    ).trim();
+
+    let subCategoryId: string | null = null;
+    if (subCategoryRef) {
+      const subCategory = await prisma.subCategory.findFirst({
+        where: {
+          categoryId: category.id,
+          OR: [
+            { id: subCategoryRef },
+            { slug: toSlug(subCategoryRef) },
+            { name: { equals: subCategoryRef, mode: "insensitive" } },
+          ],
+        },
+        select: { id: true },
+      });
+      subCategoryId = subCategory?.id ?? null;
+    }
+
     await prisma.product.upsert({
       where: { sku },
       update: {
         name,
         slug: productSlug,
         categoryId: category.id,
+        subCategoryId,
         brandId: brand.id,
         priceDzd,
         stock,
@@ -151,6 +250,7 @@ export async function importProductsCsv(
         name,
         slug: productSlug,
         categoryId: category.id,
+        subCategoryId,
         brandId: brand.id,
         priceDzd,
         stock,
@@ -164,6 +264,7 @@ export async function importProductsCsv(
   }
 
   revalidatePath("/admin/products");
+  revalidatePath("/admin/subcategories");
   revalidatePath("/admin/categories");
   revalidatePath("/admin/brands");
   return { ok: true, imported, skipped };

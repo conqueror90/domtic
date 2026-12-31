@@ -6,17 +6,20 @@ import {
   Tag,
   TrendingUp,
   ArrowUpRight,
+  Layers,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 
 export default async function AdminOverviewPage() {
-  const [totalCategories, totalBrands, products] = await Promise.all([
-    prisma.category.count(),
-    prisma.brand.count(),
-    prisma.product.findMany({
-      select: { priceDzd: true, stock: true, inStock: true },
-    }),
-  ]);
+  const [totalCategories, totalSubCategories, totalBrands, products] =
+    await Promise.all([
+      prisma.category.count(),
+      prisma.subCategory.count(),
+      prisma.brand.count(),
+      prisma.product.findMany({
+        select: { priceDzd: true, stock: true, inStock: true },
+      }),
+    ]);
 
   const totalProducts = products.length;
   const inStockCount = products.filter((p) => p.inStock && p.stock > 0).length;
@@ -46,6 +49,16 @@ export default async function AdminOverviewPage() {
               <FolderTree className="w-4 h-4 text-primary" />
             </div>
             <div className="text-2xl font-extrabold">{totalCategories}</div>
+          </div>
+
+          <div className="bg-white rounded border border-slate-200 p-5 shadow-sm">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-bold text-slate-500 uppercase">
+                Sous-catégories
+              </span>
+              <Layers className="w-4 h-4 text-primary" />
+            </div>
+            <div className="text-2xl font-extrabold">{totalSubCategories}</div>
           </div>
 
           <div className="bg-white rounded border border-slate-200 p-5 shadow-sm">
@@ -101,6 +114,11 @@ export default async function AdminOverviewPage() {
               title: "Gérer les Catégories",
               desc: "Créez et organisez les rayons de votre boutique.",
               href: "/admin/categories",
+            },
+            {
+              title: "Gérer les Sous-catégories",
+              desc: "Structurez vos sous-rayons et rattachez-les à une catégorie parente.",
+              href: "/admin/subcategories",
             },
             {
               title: "Gérer les Marques",
