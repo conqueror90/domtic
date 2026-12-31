@@ -65,7 +65,9 @@ async function seedAdmin() {
 }
 
 async function main() {
-  console.log("Seeding Domtic categories, brands, and products...");
+  console.log(
+    "Seeding Domtic categories, subcategories, brands, and products...",
+  );
 
   const categoriesData = [
     {
@@ -116,6 +118,129 @@ async function main() {
       create: cat,
     });
     categoryMap.set(cat.slug, record.id);
+  }
+
+  const subCategoriesData = [
+    // Alarmes - Intrusions
+    {
+      name: "Kits Alarme Sans Fil",
+      slug: "kits-alarme-sans-fil",
+      description: "Packs complets connectés pour maisons et locaux.",
+      categorySlug: "alarmes-intrusions",
+      active: true,
+    },
+    {
+      name: "Détecteurs & Sirènes",
+      slug: "detecteurs-sirenes",
+      description: "Capteurs de mouvement, d'ouverture et sirènes flash.",
+      categorySlug: "alarmes-intrusions",
+      active: true,
+    },
+    {
+      name: "Contrôle d'Accès",
+      slug: "controle-dacces",
+      description: "Pointeuses biométriques, RFID et reconnaissance faciale.",
+      categorySlug: "alarmes-intrusions",
+      active: true,
+    },
+    // Vidéosurveillance
+    {
+      name: "Caméras IP PoE",
+      slug: "cameras-ip-poe",
+      description: "Caméras dômes, bullet et PTZ 4K.",
+      categorySlug: "videosurveillance",
+      active: true,
+    },
+    {
+      name: "Caméras Wi-Fi & Solaires",
+      slug: "cameras-wifi-solaires",
+      description: "Caméras autonomes 4G et Wi-Fi sans câblage.",
+      categorySlug: "videosurveillance",
+      active: true,
+    },
+    {
+      name: "Enregistreurs NVR & DVR",
+      slug: "enregistreurs-nvr-dvr",
+      description: "Enregistreurs 4, 8, 16 et 32 canaux avec PoE intégré.",
+      categorySlug: "videosurveillance",
+      active: true,
+    },
+    // Détection d'incendie
+    {
+      name: "Centrales SSI",
+      slug: "centrales-ssi",
+      description: "Centrales incendie adressables et conventionnelles EN54.",
+      categorySlug: "detection-incendie",
+      active: true,
+    },
+    {
+      name: "Détecteurs & Déclencheurs",
+      slug: "detecteurs-declencheurs",
+      description: "Détecteurs optiques de fumée et déclencheurs manuels.",
+      categorySlug: "detection-incendie",
+      active: true,
+    },
+    {
+      name: "Signalisation & BAES",
+      slug: "signalisation-baes",
+      description: "Éclairage de sécurité BAES et diffuseurs sonores.",
+      categorySlug: "detection-incendie",
+      active: true,
+    },
+    // Sécurité à domicile
+    {
+      name: "Serrures Connectées",
+      slug: "serrures-connectees",
+      description: "Serrures biométriques empreinte, code PIN et NFC.",
+      categorySlug: "securite-domicile",
+      active: true,
+    },
+    {
+      name: "Sonnettes & Caméras Intérieures",
+      slug: "sonnettes-cameras-interieures",
+      description: "Visiophones connectés et caméras Pan-Tilt Zigbee/Matter.",
+      categorySlug: "securite-domicile",
+      active: true,
+    },
+    // Informatique & Réseaux
+    {
+      name: "Bornes Wi-Fi & Routeurs",
+      slug: "bornes-wifi-routeurs",
+      description: "Bornes Wi-Fi 7 professionnelles et passerelles VPN.",
+      categorySlug: "informatique-reseaux",
+      active: true,
+    },
+    {
+      name: "Switchs & Baies Brassage",
+      slug: "switchs-baies-brassage",
+      description: "Switchs PoE+ administrables et armoires réseau.",
+      categorySlug: "informatique-reseaux",
+      active: true,
+    },
+  ];
+
+  const subCategoryMap = new Map<string, string>();
+  for (const sub of subCategoriesData) {
+    const categoryId = categoryMap.get(sub.categorySlug);
+    if (!categoryId) continue;
+
+    const record = await prisma.subCategory.upsert({
+      where: { slug: sub.slug },
+      update: {
+        name: sub.name,
+        description: sub.description,
+        categoryId,
+        active: sub.active,
+      },
+      create: {
+        name: sub.name,
+        slug: sub.slug,
+        description: sub.description,
+        categoryId,
+        active: sub.active,
+      },
+    });
+    subCategoryMap.set(sub.slug, record.id);
   }
 
   const brandsData = [
@@ -205,6 +330,7 @@ async function main() {
         "https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "alarmes-intrusions",
+      subCategorySlug: "kits-alarme-sans-fil",
     },
     {
       sku: "DOM-CAM-014",
@@ -220,6 +346,7 @@ async function main() {
         "https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "videosurveillance",
+      subCategorySlug: "cameras-ip-poe",
     },
     {
       sku: "DOM-NVR-008",
@@ -235,6 +362,7 @@ async function main() {
         "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "videosurveillance",
+      subCategorySlug: "enregistreurs-nvr-dvr",
     },
     {
       sku: "DOM-INC-022",
@@ -250,6 +378,7 @@ async function main() {
         "https://images.unsplash.com/photo-1582139329536-e7284fece509?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "detection-incendie",
+      subCategorySlug: "centrales-ssi",
     },
     {
       sku: "DOM-DOM-011",
@@ -265,6 +394,7 @@ async function main() {
         "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "securite-domicile",
+      subCategorySlug: "serrures-connectees",
     },
     {
       sku: "DOM-NET-041",
@@ -280,6 +410,7 @@ async function main() {
         "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "informatique-reseaux",
+      subCategorySlug: "bornes-wifi-routeurs",
     },
     {
       sku: "DOM-ALM-002",
@@ -295,6 +426,7 @@ async function main() {
         "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "alarmes-intrusions",
+      subCategorySlug: "detecteurs-sirenes",
     },
     {
       sku: "DOM-ACC-019",
@@ -310,6 +442,7 @@ async function main() {
         "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "alarmes-intrusions",
+      subCategorySlug: "controle-dacces",
     },
     {
       sku: "DOM-ALM-003",
@@ -328,6 +461,7 @@ async function main() {
         "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "alarmes-intrusions",
+      subCategorySlug: "detecteurs-sirenes",
     },
     {
       sku: "DOM-CAM-015",
@@ -343,6 +477,7 @@ async function main() {
         "https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "videosurveillance",
+      subCategorySlug: "cameras-ip-poe",
     },
     {
       sku: "DOM-CAM-016",
@@ -358,6 +493,7 @@ async function main() {
         "https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "videosurveillance",
+      subCategorySlug: "cameras-wifi-solaires",
     },
     {
       sku: "DOM-INC-035",
@@ -373,6 +509,7 @@ async function main() {
         "https://images.unsplash.com/photo-1582139329536-e7284fece509?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "detection-incendie",
+      subCategorySlug: "detecteurs-declencheurs",
     },
     {
       sku: "DOM-INC-036",
@@ -388,6 +525,7 @@ async function main() {
         "https://images.unsplash.com/photo-1582139329536-e7284fece509?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "detection-incendie",
+      subCategorySlug: "detecteurs-declencheurs",
     },
     {
       sku: "DOM-INC-037",
@@ -403,6 +541,7 @@ async function main() {
         "https://images.unsplash.com/photo-1582139329536-e7284fece509?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "detection-incendie",
+      subCategorySlug: "signalisation-baes",
     },
     {
       sku: "DOM-DOM-012",
@@ -421,6 +560,7 @@ async function main() {
         "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "securite-domicile",
+      subCategorySlug: "sonnettes-cameras-interieures",
     },
     {
       sku: "DOM-DOM-013",
@@ -439,6 +579,7 @@ async function main() {
         "https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "securite-domicile",
+      subCategorySlug: "sonnettes-cameras-interieures",
     },
     {
       sku: "DOM-NET-052",
@@ -454,6 +595,7 @@ async function main() {
         "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "informatique-reseaux",
+      subCategorySlug: "switchs-baies-brassage",
     },
     {
       sku: "DOM-NET-053",
@@ -469,11 +611,13 @@ async function main() {
         "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80",
       ],
       categorySlug: "informatique-reseaux",
+      subCategorySlug: "bornes-wifi-routeurs",
     },
   ];
 
   for (const prod of productsData) {
     const categoryId = categoryMap.get(prod.categorySlug);
+    const subCategoryId = subCategoryMap.get(prod.subCategorySlug) ?? null;
     const brandId = brandMap.get(prod.brandName);
     if (!categoryId || !brandId) continue;
 
@@ -490,6 +634,7 @@ async function main() {
         specs: prod.specs,
         images: prod.images,
         categoryId,
+        subCategoryId,
       },
       create: {
         sku: prod.sku,
@@ -503,6 +648,7 @@ async function main() {
         specs: prod.specs,
         images: prod.images,
         categoryId,
+        subCategoryId,
       },
     });
   }

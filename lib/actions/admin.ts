@@ -7,9 +7,11 @@ import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import {
   categorySchema,
+  subCategorySchema,
   productSchema,
   siteSettingsSchema,
   type CategoryFormValues,
+  type SubCategoryFormValues,
   type ProductFormValues,
   type SiteSettingsFormValues,
 } from "@/components/DomticAdminZone";
@@ -109,9 +111,17 @@ export async function upsertCategoryAction(
 
 export async function deleteCategoryAction(id: string) {
   try {
-    const linkedProducts = await prisma.product.count({
-      where: { categoryId: id },
-    });
+    const [linkedProducts, linkedSubCategories] = await Promise.all([
+      prisma.product.count({ where: { categoryId: id } }),
+      prisma.subCategory.count({ where: { categoryId: id } }),
+    ]);
+
+    if (linkedSubCategories > 0) {
+      return {
+        success: false,
+        error: `Impossible : ${linkedSubCategories} sous-catégorie(s) appartiennent encore à cette catégorie.`,
+      };
+    }
 
     if (linkedProducts > 0) {
       return {
@@ -128,6 +138,70 @@ export async function deleteCategoryAction(id: string) {
     return {
       success: false,
       error: "Erreur lors de la suppression de la catégorie.",
+    };
+  }
+}
+
+// ============================================================================
+// CRUD SOUS-CATÉGORIES
+// ============================================================================
+export async function upsertSubCategoryAction(
+  id: string | null,
+  rawValues: SubCategoryFormValues,
+) {
+  try {
+    const parsed = subCategorySchema.safeParse(rawValues);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: parsed.error.issues[0]?.message || "Données invalides.",
+      };
+    }
+
+    const data = {
+      name: parsed.data.name,
+      slug: parsed.data.slug,
+      description: parsed.data.description || "",
+      categoryId: parsed.data.categoryId,
+      active: parsed.data.active,
+    };
+
+    const record = id
+      ? await prisma.subCategory.update({ where: { id }, data })
+      : await prisma.subCategory.create({ data });
+
+    revalidateTag("catalog");
+    return { success: true, data: record };
+  } catch (error) {
+    console.error("upsertSubCategoryAction error:", error);
+    return {
+      success: false,
+      error: "Erreur lors de l'enregistrement de la sous-catégorie.",
+    };
+  }
+}
+
+export async function deleteSubCategoryAction(id: string) {
+  try {
+    const linkedProducts = await prisma.product.count({
+      where: { subCategoryId: id },
+    });
+
+    if (linkedProducts > 0) {
+      return {
+        success: false,
+        error: `Impossible : ${linkedProducts} produit(s) appartiennent encore à cette sous-catégorie.`,
+      };
+    }
+
+    await prisma.subCategory.delete({ where: { id } });
+    revalidateTag("catalog");
+    return { success: true };
+  } catch (error) {
+    console.error("deleteSubCategoryAction error:", error);
+    return {
+      success: false,
+      error: "Erreur lors de la suppression de la sous-catégorie.",
     };
   }
 }
