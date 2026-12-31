@@ -9,14 +9,25 @@ import { CsvImportButton } from "@/app/Components/Admin/CSVImportButton";
 export default async function ProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string; brand?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    category?: string;
+    subCategory?: string;
+    brand?: string;
+  }>;
 }) {
-  const { q = "", category = "all", brand = "all" } = await searchParams;
+  const {
+    q = "",
+    category = "all",
+    subCategory = "all",
+    brand = "all",
+  } = await searchParams;
 
-  const [products, categories, brands] = await Promise.all([
+  const [products, categories, subCategories, brands] = await Promise.all([
     prisma.product.findMany({
       where: {
         ...(category !== "all" ? { categoryId: category } : {}),
+        ...(subCategory !== "all" ? { subCategoryId: subCategory } : {}),
         ...(brand !== "all" ? { brandId: brand } : {}),
         ...(q
           ? {
@@ -24,14 +35,19 @@ export default async function ProductsPage({
                 { name: { contains: q, mode: "insensitive" } },
                 { sku: { contains: q, mode: "insensitive" } },
                 { brand: { name: { contains: q, mode: "insensitive" } } },
+                { subCategory: { name: { contains: q, mode: "insensitive" } } },
               ],
             }
           : {}),
       },
-      include: { category: true, brand: true },
+      include: { category: true, subCategory: true, brand: true },
       orderBy: { createdAt: "desc" },
     }),
     prisma.category.findMany({ orderBy: { name: "asc" } }),
+    prisma.subCategory.findMany({
+      where: category !== "all" ? { categoryId: category } : undefined,
+      orderBy: { name: "asc" },
+    }),
     prisma.brand.findMany({ orderBy: { name: "asc" } }),
   ]);
 
@@ -57,9 +73,9 @@ export default async function ProductsPage({
         <div className="bg-white rounded border border-slate-200 shadow-sm overflow-hidden">
           <form
             method="GET"
-            className="p-4 sm:p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center gap-2.5"
+            className="p-4 sm:p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center gap-2.5 flex-wrap"
           >
-            <div className="relative flex-1 max-w-sm">
+            <div className="relative flex-1 min-w-[220px] max-w-sm">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
@@ -79,6 +95,19 @@ export default async function ProductsPage({
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              name="subCategory"
+              defaultValue={subCategory}
+              className="px-3 py-2 rounded border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-700 focus:outline-none focus:border-primary"
+            >
+              <option value="all">Toutes les sous-catégories</option>
+              {subCategories.map((sc) => (
+                <option key={sc.id} value={sc.id}>
+                  {sc.name}
                 </option>
               ))}
             </select>
@@ -110,6 +139,7 @@ export default async function ProductsPage({
                 <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
                   <th className="px-5 py-3">Produit / SKU</th>
                   <th className="px-5 py-3">Catégorie</th>
+                  <th className="px-5 py-3">Sous-catégorie</th>
                   <th className="px-5 py-3">Marque</th>
                   <th className="px-5 py-3">Prix (DA)</th>
                   <th className="px-5 py-3">Stock</th>
@@ -139,6 +169,9 @@ export default async function ProductsPage({
                     </td>
                     <td className="px-5 py-3.5 text-xs font-semibold text-slate-700">
                       {prod.category.name}
+                    </td>
+                    <td className="px-5 py-3.5 text-xs font-semibold text-slate-600">
+                      {prod.subCategory?.name || "—"}
                     </td>
                     <td className="px-5 py-3.5 text-xs font-semibold text-slate-600">
                       {prod.brand.name}
@@ -180,7 +213,7 @@ export default async function ProductsPage({
                 {products.length === 0 && (
                   <tr>
                     <td
-                      colSpan={6}
+                      colSpan={7}
                       className="px-5 py-10 text-center text-xs font-bold text-slate-500"
                     >
                       Aucun produit trouvé.

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Save } from "lucide-react";
 import { toSlug } from "@/lib/utils/slug";
 import type { ActionState } from "@/lib/actions/categories";
+import { ProductImageDropzone } from "./ProductImageDropzone";
 
 interface ProductFormProps {
   action: (prevState: ActionState, formData: FormData) => Promise<ActionState>;
@@ -35,6 +36,12 @@ export function ProductForm({
   const [state, formAction, isPending] = useActionState(action, null);
   const [name, setName] = useState(initialData?.name ?? "");
   const [slug, setSlug] = useState(initialData?.slug ?? "");
+
+  const [images, setImages] = useState<string[]>(() =>
+    Array.isArray(initialData?.images)
+      ? (initialData.images as string[]).filter(Boolean).slice(0, 4)
+      : [],
+  );
 
   const initialImages = Array.isArray(initialData?.images)
     ? (initialData.images as string[]).join("\n")
@@ -193,18 +200,12 @@ export function ProductForm({
         </div>
 
         <div className="sm:col-span-2">
-          <label className="block text-xs font-bold text-slate-700 mb-1.5">
-            URLs des images (une par ligne)
-          </label>
-          <textarea
+          <input
+            type="hidden"
             name="images"
-            rows={3}
-            defaultValue={initialImages}
-            placeholder={
-              "/uploads/products/cam-1.jpg\n/uploads/products/cam-2.jpg"
-            }
-            className="w-full px-3.5 py-2.5 rounded border border-slate-300 text-sm font-mono focus:outline-none focus:border-primary"
+            value={images.slice(0, 4).join("\n")}
           />
+          <ProductImageDropzone value={images} onChange={setImages} />
         </div>
       </div>
 
