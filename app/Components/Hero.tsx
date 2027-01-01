@@ -1,8 +1,38 @@
+"use client";
+
+import { motion } from "motion/react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "cn";
 import { ShieldCheck, ArrowRight, Flame, Wind, Tv } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+
+// ============================================================================
+// VARIANTS D'ANIMATION (FADE-IN EN CASCADE)
+// ============================================================================
+
+const leftColumnVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.12,
+      delayChildren: 0.05,
+    },
+  },
+};
+
+const fadeUpVariants = {
+  hidden: { opacity: 0, y: 18 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.55,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  },
+};
 
 // ============================================================================
 // ICÔNES SVG PERSONNALISÉES (CURRENTCOLOR POUR COULEURS & HOVER)
@@ -422,30 +452,47 @@ export function DomticHero() {
         {/* Contenu principal */}
         <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-            {/* Colonne Gauche : Texte & CTA */}
-            <div className="lg:col-span-7 max-w-2xl space-y-6">
+            {/* Colonne Gauche : Texte & CTA (fade-in en cascade) */}
+            <motion.div
+              variants={leftColumnVariants}
+              initial="hidden"
+              animate="visible"
+              className="lg:col-span-7 max-w-2xl space-y-6"
+            >
               {/* Badge */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-slate-200 text-xs font-bold">
+              <motion.div
+                variants={fadeUpVariants}
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-slate-200 text-xs font-bold"
+              >
                 <ShieldCheck className="w-4 h-4 text-[#38bdf8]" />
                 <span>Sécurité Électronique, Courant Faible &amp; Réseaux</span>
-              </div>
+              </motion.div>
 
               {/* Titre principal */}
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.1]">
+              <motion.h1
+                variants={fadeUpVariants}
+                className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.1]"
+              >
                 Protégez et connectez vos espaces en{" "}
                 <span className="text-primary">toute sérénité.</span>
-              </h1>
+              </motion.h1>
 
               {/* Description */}
-              <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
+              <motion.p
+                variants={fadeUpVariants}
+                className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl"
+              >
                 Vente, installation et maintenance de systèmes de
                 vidéosurveillance, détection d’incendie, anti-intrusion,
                 contrôle d’accès et infrastructures réseaux pour entreprises et
                 particuliers.
-              </p>
+              </motion.p>
 
               {/* Boutons d'action */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <motion.div
+                variants={fadeUpVariants}
+                className="flex flex-wrap items-center gap-3 pt-2"
+              >
                 <button
                   type="button"
                   className="px-6 py-3.5 rounded bg-primary hover:bg-[#00739B] text-white text-sm font-bold inline-flex items-center gap-2 shadow-lg transition-colors cursor-pointer"
@@ -462,10 +509,9 @@ export function DomticHero() {
                 >
                   <span>Voir nos Équipements</span>
                 </Link>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
 
-            {/* Colonne Droite : Grille d'icônes de services épurée */}
             {/* Colonne Droite : Grille d'icônes des 8 services (bg blanc + couleur dédiée + titre au hover) */}
             <div className="lg:col-span-5 flex lg:justify-end">
               <div className="w-full max-w-md rounded-2xl bg-white/5 backdrop-blur-md border border-white/15 p-5 sm:p-6 shadow-2xl">

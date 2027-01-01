@@ -4,8 +4,9 @@ import { createProduct } from "@/lib/actions/products";
 import { ProductForm } from "../../Components/ProductForm";
 
 export default async function NewProductPage() {
-  const [categories, brands] = await Promise.all([
+  const [categories, subCategories, brands] = await Promise.all([
     prisma.category.findMany({ orderBy: { name: "asc" } }),
+    prisma.subCategory.findMany({ orderBy: { name: "asc" } }),
     prisma.brand.findMany({ orderBy: { name: "asc" } }),
   ]);
 
@@ -42,6 +43,7 @@ export default async function NewProductPage() {
           <ProductForm
             action={createProduct}
             categories={categories}
+            subCategories={subCategories}
             brands={brands}
             submitLabel="Ajouter le produit"
           />

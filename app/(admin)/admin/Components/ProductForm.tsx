@@ -1,21 +1,29 @@
 "use client";
 
-import React, { useActionState, useState } from "react";
+import React, { useActionState, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Save } from "lucide-react";
 import { toSlug } from "@/lib/utils/slug";
 import type { ActionState } from "@/lib/actions/categories";
 import { ProductImageDropzone } from "./ProductImageDropzone";
 
+interface SubCategoryOption {
+  id: string;
+  name: string;
+  categoryId: string;
+}
+
 interface ProductFormProps {
   action: (prevState: ActionState, formData: FormData) => Promise<ActionState>;
   categories: { id: string; name: string }[];
+  subCategories: SubCategoryOption[];
   brands: { id: string; name: string }[];
   initialData?: {
     sku: string;
     name: string;
     slug: string;
     categoryId: string;
+    subCategoryId?: string | null;
     brandId: string;
     priceDzd: number;
     stock: number;
@@ -29,6 +37,7 @@ interface ProductFormProps {
 export function ProductForm({
   action,
   categories,
+  subCategories,
   brands,
   initialData,
   submitLabel,
@@ -36,6 +45,12 @@ export function ProductForm({
   const [state, formAction, isPending] = useActionState(action, null);
   const [name, setName] = useState(initialData?.name ?? "");
   const [slug, setSlug] = useState(initialData?.slug ?? "");
+  const [categoryId, setCategoryId] = useState(
+    initialData?.categoryId ?? categories[0]?.id ?? "",
+  );
+  const [subCategoryId, setSubCategoryId] = useState(
+    initialData?.subCategoryId ?? "",
+  );
 
   const [images, setImages] = useState<string[]>(() =>
     Array.isArray(initialData?.images)
@@ -43,9 +58,10 @@ export function ProductForm({
       : [],
   );
 
-  const initialImages = Array.isArray(initialData?.images)
-    ? (initialData.images as string[]).join("\n")
-    : "";
+  const availableSubCategories = useMemo(
+    () => subCategories.filter((sc) => sc.categoryId === categoryId),
+    [subCategories, categoryId],
+  );
 
   return (
     <form
@@ -113,12 +129,44 @@ export function ProductForm({
           <select
             name="categoryId"
             required
-            defaultValue={initialData?.categoryId ?? categories[0]?.id ?? ""}
+            value={categoryId}
+            onChange={(e) => {
+              const nextCatId = e.target.value;
+              setCategoryId(nextCatId);
+              if (
+                subCategoryId &&
+                !subCategories.some(
+                  (sc) =>
+                    sc.id === subCategoryId && sc.categoryId === nextCatId,
+                )
+              ) {
+                setSubCategoryId("");
+              }
+            }}
             className="w-full px-3.5 py-2.5 rounded border border-slate-300 bg-white text-sm focus:outline-none focus:border-primary"
           >
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold text-slate-700 mb-1.5">
+            Sous-catégorie (optionnel)
+          </label>
+          <select
+            name="subCategoryId"
+            value={subCategoryId}
+            onChange={(e) => setSubCategoryId(e.target.value)}
+            className="w-full px-3.5 py-2.5 rounded border border-slate-300 bg-white text-sm focus:outline-none focus:border-primary"
+          >
+            <option value="">Aucune sous-catégorie</option>
+            {availableSubCategories.map((sc) => (
+              <option key={sc.id} value={sc.id}>
+                {sc.name}
               </option>
             ))}
           </select>

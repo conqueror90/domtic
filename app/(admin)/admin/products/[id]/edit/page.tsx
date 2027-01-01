@@ -10,9 +10,10 @@ export default async function EditProductPage({
 }) {
   const { id } = await params;
 
-  const [product, categories, brands] = await Promise.all([
+  const [product, categories, subCategories, brands] = await Promise.all([
     prisma.product.findUnique({ where: { id } }),
     prisma.category.findMany({ orderBy: { name: "asc" } }),
+    prisma.subCategory.findMany({ orderBy: { name: "asc" } }),
     prisma.brand.findMany({ orderBy: { name: "asc" } }),
   ]);
 
@@ -31,6 +32,7 @@ export default async function EditProductPage({
         <ProductForm
           action={updateWithId}
           categories={categories}
+          subCategories={subCategories}
           brands={brands}
           initialData={product}
           submitLabel="Enregistrer"
