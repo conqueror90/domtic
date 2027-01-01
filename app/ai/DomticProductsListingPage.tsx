@@ -434,7 +434,7 @@ export function DomticProductsListingPage({
   }, [paramsKey]);
 
   // Bascule catégorie (via slug dans l'URL) et retire les sous-catégories orphelines
-  const toggleCategory = (catId: string, catSlug: string) => {
+  /*const toggleCategory = (catId: string, catSlug: string) => {
     const isRemoving = selectedCategories.includes(catSlug);
     const nextCategories = isRemoving
       ? selectedCategories.filter((c) => c !== catSlug)
@@ -449,6 +449,49 @@ export function DomticProductsListingPage({
       nextCategories.length === 0
         ? selectedSubCategories
         : selectedSubCategories.filter((subSlug) => {
+            const sub = subCategoriesSource.find((s) => s.slug === subSlug);
+            return sub ? allowedCategoryIds.has(sub.categoryId) : false;
+          });
+
+    updateUrlParams(
+      {
+        category: nextCategories.length > 0 ? nextCategories.join(",") : null,
+        subCategory:
+          nextSubCategories.length > 0 ? nextSubCategories.join(",") : null,
+      },
+      true,
+    );
+  };*/
+
+  // Bascule catégorie : sélectionne/désélectionne aussi toutes ses sous-catégories
+  const toggleCategory = (catId: string, catSlug: string) => {
+    const isRemoving = selectedCategories.includes(catSlug);
+    const nextCategories = isRemoving
+      ? selectedCategories.filter((c) => c !== catSlug)
+      : [...selectedCategories, catSlug];
+
+    const childSubSlugs = subCategoriesSource
+      .filter((sub) => sub.categoryId === catId || sub.categorySlug === catSlug)
+      .map((sub) => sub.slug);
+
+    const nextSubSet = new Set(selectedSubCategories);
+
+    if (isRemoving) {
+      childSubSlugs.forEach((slug) => nextSubSet.delete(slug));
+    } else {
+      childSubSlugs.forEach((slug) => nextSubSet.add(slug));
+    }
+
+    const allowedCategoryIds = new Set(
+      categoriesSource
+        .filter((c) => nextCategories.includes(c.slug))
+        .map((c) => c.id),
+    );
+
+    const nextSubCategories =
+      nextCategories.length === 0
+        ? Array.from(nextSubSet)
+        : Array.from(nextSubSet).filter((subSlug) => {
             const sub = subCategoriesSource.find((s) => s.slug === subSlug);
             return sub ? allowedCategoryIds.has(sub.categoryId) : false;
           });

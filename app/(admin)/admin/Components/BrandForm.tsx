@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Save } from "lucide-react";
 import { toSlug } from "@/lib/utils/slug";
 import type { ActionState } from "@/lib/actions/categories";
+import { BrandLogoDropzone } from "./BrandLogoDropzone";
 
 interface BrandFormProps {
   action: (prevState: ActionState, formData: FormData) => Promise<ActionState>;
@@ -26,6 +27,7 @@ export function BrandForm({
   const [state, formAction, isPending] = useActionState(action, null);
   const [name, setName] = useState(initialData?.name ?? "");
   const [slug, setSlug] = useState(initialData?.slug ?? "");
+  const [logoUrl, setLogoUrl] = useState(initialData?.logoUrl ?? "");
 
   return (
     <form
@@ -74,18 +76,8 @@ export function BrandForm({
           </div>
         </div>
 
-        <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1.5">
-            URL du logo
-          </label>
-          <input
-            type="text"
-            name="logoUrl"
-            defaultValue={initialData?.logoUrl ?? ""}
-            placeholder="/uploads/brands/hikvision.png"
-            className="w-full px-3.5 py-2.5 rounded border border-slate-300 text-sm font-mono focus:outline-none focus:border-primary"
-          />
-        </div>
+        <input type="hidden" name="logoUrl" value={logoUrl} />
+        <BrandLogoDropzone value={logoUrl} onChange={setLogoUrl} />
 
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1.5">
