@@ -10,4 +10,5 @@ export const auth = betterAuth({
     enabled: true,
     disableSignUp: true,
   },
+  trustedOrigins: ["https://www.domtic.dz", "https://domtic.dz"],
 });
