@@ -7,7 +7,8 @@ import { requireAdminApi } from "@/lib/admin";
 export const runtime = "nodejs";
 
 const UPLOAD_ROOT = path.resolve(
-  process.env.UPLOAD_DIR || path.join(process.cwd(), "uploads"),
+  /* turbopackIgnore: true */
+  process.env.UPLOAD_DIR || "/var/www/domtic/uploads",
 );
 
 const ALLOWED_FOLDERS = new Set(["brands", "products", "general"]);
@@ -27,10 +28,15 @@ function resolveFolder(raw?: string | null): string {
 
 function safeFilePath(folder: string, filename: string): string {
   const cleanName = path.basename(filename);
-  const directory = path.resolve(UPLOAD_ROOT, folder);
-  const fullPath = path.resolve(directory, cleanName);
+  const directory = path.resolve(
+    /* turbopackIgnore: true */ UPLOAD_ROOT,
+    folder,
+  );
 
-  if (!fullPath.startsWith(directory + path.sep)) {
+  const fullPath = path.resolve(directory, cleanName);
+  const expectedPrefix = directory + path.sep;
+
+  if (!fullPath.startsWith(expectedPrefix)) {
     throw new Error("Invalid file path");
   }
 
@@ -49,7 +55,6 @@ export async function GET(req: NextRequest) {
 
   const folder = resolveFolder(req.nextUrl.searchParams.get("folder"));
 
-  // turbopackIgnore prevents dynamic filesystem tracing.
   const dirPath = path.join(/* turbopackIgnore: true */ UPLOAD_ROOT, folder);
 
   try {
